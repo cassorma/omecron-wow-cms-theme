@@ -90,3 +90,12 @@ add_action('login_enqueue_scripts', function() {
  * Remove the WordPress Admin Bar from the frontend for all users.
  */
 add_filter('show_admin_bar', '__return_false');
+
+/**
+ * Custom styles for the WooCommerce My Account page to match the institutional theme.
+ */
+add_action('wp_enqueue_scripts', function() {
+    if (function_exists('is_account_page') && is_account_page()) {
+        wp_enqueue_style('acore-account-css', ACORE_THEME_URI . '/assets/css/account.css', [], acore_theme_asset_version('assets/css/account.css'));
+    }
+});

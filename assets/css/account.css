@@ -1,0 +1,116 @@
+/* WooCommerce My Account Page Redesign */
+
+/* Ensure the body background matches the theme */
+body.woocommerce-account {
+    background: radial-gradient(circle at center, #004488 0%, #002244 100%) !important;
+    color: white !important;
+}
+
+/* Container Glassmorphism */
+.woocommerce-account .woocommerce-MyAccount-content, 
+.woocommerce-account .woocommerce-MyAccount-navigation {
+    background: rgba(0, 0, 0, 0.4) !important;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.1) !important;
+    border-radius: 15px !important;
+    color: white !important;
+    padding: 25px !important;
+}
+
+/* Layout: Side-by-side Nav and Content */
+.woocommerce-account .woocommerce-MyAccount {
+    display: flex;
+    gap: 30px;
+    max-width: 1200px;
+    margin: 40px auto;
+}
+
+.woocommerce-account .woocommerce-MyAccount-navigation {
+    flex: 0 0 300px;
+}
+
+.woocommerce-account .woocommerce-MyAccount-content {
+    flex: 1;
+}
+
+/* Navigation Links */
+.woocommerce-MyAccount-navigation ul {
+    list-style: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+}
+
+.woocommerce-MyAccount-navigation ul li {
+    margin-bottom: 10px !important;
+    border-bottom: 1px solid rgba(255,255,255,0.05) !important;
+    padding-bottom: 10px !important;
+}
+
+.woocommerce-MyAccount-navigation ul li a {
+    color: rgba(255,255,255,0.8) !important;
+    text-decoration: none !important;
+    font-weight: 600 !important;
+    font-size: 15px !important;
+    display: block !important;
+    transition: all 0.2s ease !important;
+}
+
+.woocommerce-MyAccount-navigation ul li a:hover,
+.woocommerce-MyAccount-navigation ul li.is-active a {
+    color: white !important;
+    padding-left: 5px !important;
+}
+
+/* Form Elements in Account Page */
+.woocommerce-account input[type="text"], 
+.woocommerce-account input[type="password"], 
+.woocommerce-account input[type="email"], 
+.woocommerce-account textarea, 
+.woocommerce-account select {
+    background: rgba(255, 255, 255, 0.1) !important;
+    border: 1px solid rgba(255, 255, 255, 0.2) !important;
+    color: white !important;
+    border-radius: 6px !important;
+    padding: 10px !important;
+}
+
+.woocommerce-account .button, 
+.woocommerce-account input[type="submit"] {
+    background: #ffffff !important;
+    color: #003366 !important;
+    font-weight: 700 !important;
+    text-transform: uppercase !important;
+    border-radius: 6px !important;
+    padding: 10px 20px !important;
+    border: none !important;
+    transition: all 0.2s ease !important;
+    cursor: pointer !important;
+}
+
+.woocommerce-account .button:hover, 
+.woocommerce-account input[type="submit"]:hover {
+    background: #f0f0f0 !important;
+    transform: translateY(-1px);
+}
+
+/* Headings */
+.woocommerce-account h3, 
+.woocommerce-account h2 {
+    color: white !important;
+    font-weight: 800 !important;
+    margin-top: 0 !important;
+}
+
+/* Tables in account page */
+.woocommerce-account table.shop_table {
+    background: rgba(0,0,0,0.2) !important;
+    color: white !important;
+    border: 1px solid rgba(255,255,255,0.1) !important;
+}
+
+.woocommerce-account table.shop_table th, 
+.woocommerce-account table.shop_table td {
+    border: 1px solid rgba(255,255,255,0.1) !important;
+    color: white !important;
+}
