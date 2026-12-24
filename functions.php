@@ -148,7 +148,7 @@ add_action('wp_ajax_acore_get_characters', function() {
                 'name' => $row['name'],
                 'level' => $row['level'],
                 'class' => $classInfo[0],
-                'class_icon' => ACORE_THEME_URI . "/assets/images/classes/" . $classInfo[1] . '.png",
+                'class_icon' => ACORE_THEME_URI . "/assets/images/classes/" . $classInfo[1] . ".png",
                 'icon' => ACORE_THEME_URI . "/assets/images/chars/default.png",
             ];
         }
