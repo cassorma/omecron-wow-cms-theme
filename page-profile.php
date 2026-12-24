@@ -12,17 +12,17 @@ if (!is_user_logged_in()) {
 }
 
 get_header();
- = wp_get_current_user();
+$user = wp_get_current_user();
 ?>
 
 <div class="acore-profile-container">
     <div class="acore-profile-header">
         <div class="acore-profile-avatar">
-            <?php echo get_avatar(->ID, 128); ?>
+            <?php echo get_avatar($user->ID, 128); ?>
         </div>
         <div class="acore-profile-info">
-            <h1>Welcome, <?php echo esc_html(->display_name); ?></h1>
-            <p class="acore-profile-subtitle">Player Account: <strong><?php echo esc_html(->user_login); ?></strong></p>
+            <h1>Welcome, <?php echo esc_html($user->display_name); ?></h1>
+            <p class="acore-profile-subtitle">Player Account: <strong><?php echo esc_html($user->user_login); ?></strong></p>
         </div>
     </div>
 
@@ -48,16 +48,42 @@ get_header();
             <?php endif; ?>
         </div>
 
-        <!-- Game Tools Card -->
-        <div class="acore-profile-card">
-            <h3>Character Tools</h3>
-            <p class="acore-profile-tool-desc">Quick actions for your in-game characters.</p>
-            <div class="acore-profile-actions">
-                <button id="btn-unstick" class="acore-profile-btn">
-                    <span class="btn-icon">❄️</span> Get Unstuck
-                </button>
+        <!-- Character Management Card -->
+        <div class="acore-profile-card acore-profile-card-wide">
+            <h3>My Characters</h3>
+            <div class="acore-char-list-container">
+                <table class="acore-char-table">
+                    <thead>
+                        <tr>
+                            <th>Character</th>
+                            <th>Level</th>
+                            <th>Class</th>
+                            <th>Tools</th>
+                        </tr>
+                    </thead>
+                    <tbody id="acore-char-list">
+                        <tr><td colspan="4" style="text-align:center">Loading characters...</td></tr>
+                    </tbody>
+                </table>
             </div>
-            <div id="unstick-response" class="acore-profile-response"></div>
+            <div class="acore-char-footer">
+                <button id="btn-order-chars" class="acore-profile-btn-small">Save Display Order</button>
+            </div>
+        </div>
+
+        <!-- Security Card -->
+        <div class="acore-profile-card">
+            <h3>Security & Logs</h3>
+            <div class="acore-profile-actions">
+                <button id="btn-reset-pass" class="acore-profile-btn">Reset Password</button>
+                <button id="btn-setup-mfa" class="acore-profile-btn">Setup MFA</button>
+            </div>
+            <div class="acore-conn-logs">
+                <h4>Recent Connections</h4>
+                <ul id="acore-conn-list">
+                    <li>Loading logs...</li>
+                </ul>
+            </div>
         </div>
 
         <!-- Quick Links Card -->
@@ -120,6 +146,9 @@ get_header();
         border: 1px solid rgba(255,255,255,0.1);
         transition: transform 0.2s ease;
     }
+    .acore-profile-card.acore-profile-card-wide {
+        grid-column: span 2;
+    }
     .acore-profile-card:hover {
         transform: translateY(-5px);
         border-color: rgba(255,255,255,0.2);
@@ -140,10 +169,77 @@ get_header();
     }
     .stat-label { opacity: 0.7; }
     .stat-value { font-weight: 600; }
-    .acore-profile-tool-desc {
-        font-size: 14px;
-        opacity: 0.6;
+    .acore-char-list-container {
+        overflow-x: auto;
+    }
+    .acore-char-table {
+        width: 100%;
+        border-collapse: collapse;
         margin-bottom: 20px;
+    }
+    .acore-char-table th, .acore-char-table td {
+        text-align: left;
+        padding: 12px;
+        border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+    .acore-char-table th {
+        font-size: 14px;
+        text-transform: uppercase;
+        opacity: 0.6;
+    }
+    .char-cell-info {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    .char-icon {
+        width: 24px;
+        height: 24px;
+        border-radius: 4px;
+    }
+    .char-actions {
+        display: flex;
+        gap: 8px;
+    }
+    .acore-tool-btn {
+        background: rgba(255,255,255,0.1);
+        border: 1px solid rgba(255,255,255,0.2);
+        color: white;
+        cursor: pointer;
+        padding: 5px;
+        border-radius: 4px;
+        transition: all 0.2s;
+        font-size: 18px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    .acore-tool-btn:hover {
+        background: rgba(255,255,255,0.2);
+        transform: scale(1.1);
+    }
+    .acore-char-footer {
+        display: flex;
+        justify-content: flex-end;
+    }
+    .acore-profile-btn-small {
+        background: rgba(255,255,255,0.2) !important;
+        color: white !important;
+        border: 1px solid rgba(255,255,255,0.3) !important;
+        padding: 6px 12px !important;
+        border-radius: 6px !important;
+        font-size: 12px !important;
+        font-weight: 600 !important;
+        cursor: pointer !important;
+        transition: all 0.2s ease !important;
+    }
+    .acore-profile-btn-small:hover {
+        background: rgba(255,255,255,0.3) !important;
+    }
+    .acore-profile-actions {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
     }
     .acore-profile-btn {
         background: #ffffff !important;
@@ -157,19 +253,35 @@ get_header();
         transition: all 0.2s ease !important;
         display: flex;
         align-items: center;
-        gap: 10px;
-        width: 100%;
         justify-content: center;
+        gap: 10px;
     }
     .acore-profile-btn:hover {
         background: #f0f0f0 !important;
-        transform: scale(1.02);
+        transform: translateY(-1px);
     }
-    .acore-profile-response {
-        margin-top: 15px;
-        font-size: 14px;
-        text-align: center;
-        min-height: 20px;
+    .acore-conn-logs {
+        margin-top: 20px;
+        background: rgba(0,0,0,0.2);
+        padding: 15px;
+        border-radius: 10px;
+    }
+    .acore-conn-logs h4 {
+        margin: 0 0 10px 0;
+        font-size: 16px;
+        opacity: 0.8;
+    }
+    #acore-conn-list {
+        list-style: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        font-size: 13px;
+    }
+    #acore-conn-list li {
+        padding: 8px 0;
+        border-bottom: 1px solid rgba(255,255,255,0.05);
+        display: flex;
+        justify-content: space-between;
     }
     .acore-profile-links {
         list-style: none !important;
@@ -197,49 +309,83 @@ get_header();
 </style>
 
 <script>
-document.addEventListener('DOMContentLoaded', function() {
-    const btn = document.getElementById('btn-unstick');
-    const resp = document.getElementById('unstick-response');
-    
-    if (!btn) return;
-
-    btn.addEventListener('click', async function() {
-        if (!confirm('Are you sure you want to unstick your character? This will move your character to a safe location.')) {
-            return;
-        }
-        
-        btn.disabled = true;
-        btn.innerText = 'Processing...';
-        resp.innerText = 'Contacting WorldServer...';
-        resp.style.color = 'white';
-
-        try {
-            const response = await fetch('<?php echo admin_url('admin-ajax.php'); ?>', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-                body: new URLSearchParams({
-                    action: 'acore_unstick_character',
-                    nonce: '<?php echo wp_create_nonce(\'acore-unstick-nonce\'); ?>'
-                })
-            });
-            const data = await response.json();
-            
-            if (data.success) {
-                resp.innerText = data.data;
-                resp.style.color = '#4caf50';
-            } else {
-                resp.innerText = data.data || 'An error occurred.';
-                resp.style.color = '#ff5252';
+(function() {
+    document.addEventListener('DOMContentLoaded', function() {
+        // 1. Load Characters
+        async function loadCharacters() {
+            const list = document.getElementById('acore-char-list');
+            try {
+                const response = await fetch('<?php echo admin_url('admin-ajax.php'); ?>', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                    body: new URLSearchParams({
+                        action: 'acore_get_characters',
+                        nonce: '<?php echo wp_create_nonce('acore-char-nonce'); ?>',
+                    })
+                });
+                const data = await response.json();
+                if (data.success && data.data.length > 0) {
+                    list.innerHTML = data.data.map(char => `
+                        <tr>
+                            <td><div class="char-cell-info"><img src="${char.icon}" class="char-icon"> ${char.name}</div></td>
+                            <td>${char.level}</td>
+                            <td><div class="char-cell-info"><img src="${char.class_icon}" class="char-icon"> ${char.class}</div></td>
+                            <td>
+                                <div class="char-actions">
+                                    <button class="acore-tool-btn" title="Unstuck" onclick="handleTool('unstick', ${char.id})">❄️</button>
+                                    <button class="acore-tool-btn" title="Return Mail" onclick="handleTool('mail', ${char.id})">✉️</button>
+                                    <button class="acore-tool-btn" title="Hearthstone" onclick="handleTool('hearth', ${char.id})">🏠</button>
+                                </div>
+                            </td>
+                        </tr>`, ).join('');
+                } else {
+                    list.innerHTML = '<tr><td colspan="4" style="text-align:center">No characters found.</td></tr>';
+                }
+            } catch (e) {
+                list.innerHTML = '<tr><td colspan="4" style="text-align:center">Error loading characters.</td></tr>';
             }
-        } catch (e) {
-            resp.innerText = 'Server connection failed.';
-            resp.style.color = '#ff5252';
-        } finally {
-            btn.disabled = false;
-            btn.innerHTML = '<span class="btn-icon">❄️</span> Get Unstuck';
         }
+        loadCharacters();
+        
+        // 2. Load Connections
+        async function loadConnections() {
+            const list = document.getElementById('acore-conn-list');
+            try {
+                const response = await fetch('<?php echo admin_url('admin-ajax.php'); ?>', {
+                    method: 'POST
+                    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                    body: new URLSearchParams({
+                        action: 'acore_get_connections',
+                        nonce: '<?php echo wp_create_nonce('acore-conn-nonce'); ?>',
+                    })
+                });
+                const data = await response.json();
+                if (data.success && data.data.length > 0) {
+                    list.innerHTML = data.data.map(conn => `<li><span>${conn.ip}</span><span>${conn.date}</span></li>`).join('');
+                } else {
+                    list.innerHTML = '<li>No recent connections found.</li>';
+                }
+            } catch (e) {
+                list.innerHTML = '<li>Error loading logs.</li>';
+            }
+        }
+        loadConnections();
     });
-});
+})();
+
+async function handleTool(tool, charId) {
+    const response = await fetch('<?php echo admin_url('admin-ajax.php'); ?>', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: new URLSearchParams({
+            action: 'acore_char_tool_' + tool,
+            charId: charId,
+            nonce: '<?php echo wp_create_nonce('acore-tool-nonce'); ?>',
+        })
+    });
+    const data = await response.json();
+    alert(data.success ? data.data : 'Error: ' + data.data);
+}
 </script>
 
 <?php get_footer(); ?>
