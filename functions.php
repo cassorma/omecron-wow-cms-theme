@@ -116,3 +116,19 @@ add_action('admin_head', function() {
         input[type="text"], input[type="password"], textarea { background: rgba(255,255,255,0.1) !important; color: white !important; border: 1px solid rgba(255,255,255,0.2) !important; }
     </style>';
 });
+
+/**
+ * Redirect non-administrators away from the WordPress backend (/wp-admin/).
+ * This forces users to use the themed /my-account/ page for profile management.
+ */
+add_action('admin_init', function() {
+    // Allow access to admin-ajax.php as it is used by many frontend plugins
+    if (defined('DOING_AJAX') && DOING_AJAX) {
+        return;
+    }
+
+    if (is_user_logged_in() && !current_user_can('manage_options')) {
+        wp_redirect(home_url('/my-account/'));
+        exit;
+    }
+});
