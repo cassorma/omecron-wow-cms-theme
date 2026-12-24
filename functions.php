@@ -99,3 +99,20 @@ add_action('wp_enqueue_scripts', function() {
         wp_enqueue_style('acore-account-css', ACORE_THEME_URI . '/assets/css/account.css', [], acore_theme_asset_version('assets/css/account.css'));
     }
 });
+
+/**
+ * Apply institutional theme colors to the WordPress Admin backend.
+ */
+add_action('admin_head', function() {
+    echo '<style>
+        body.wp-admin { background: #002244 !important; color: white !important; }
+        #wpadminbar { background: #001122 !important; }
+        #wpadminbar .ab-item, #wpadminbar .ab-item a { color: white !important; }
+        #adminmenu, #adminmenu .wp-submenu { background-color: #002244 !important; color: white !important; }
+        #adminmenu .wp-core-ui .wp-submenu .wp-submenu-item a { color: white !important; }
+        .wp-core-ui .button-primary { background: #ffffff !important; color: #003366 !important; border: none !important; font-weight: 700 !important; }
+        .wrap h1 { color: white !important; }
+        .wp-core-ui .form-table th { color: rgba(255,255,255,0.7) !important; }
+        input[type="text"], input[type="password"], textarea { background: rgba(255,255,255,0.1) !important; color: white !important; border: 1px solid rgba(255,255,255,0.2) !important; }
+    </style>';
+});
