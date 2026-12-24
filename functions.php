@@ -78,3 +78,10 @@ require ACORE_THEME_DIR . '/inc/dev/test-gateway.php';
 require ACORE_THEME_DIR . '/inc/dev/points.php';
 require ACORE_THEME_DIR . '/inc/dev/setup.php';
 require ACORE_THEME_DIR . '/inc/dev/info.php';
+
+/**
+ * Custom styles for the WordPress login page to match the institutional theme.
+ */
+add_action('login_enqueue_scripts', function() {
+    wp_enqueue_style('acore-login-css', ACORE_THEME_URI . '/assets/css/login.css', [], acore_theme_asset_version('assets/css/login.css'));
+});
