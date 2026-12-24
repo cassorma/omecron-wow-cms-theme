@@ -10,6 +10,9 @@ defined('ABSPATH') || exit;
 <head>
     <meta charset="<?php echo esc_attr(get_bloginfo('charset')); ?>">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" type="image/x-icon" href="https://worldofwarcraft.blizzard.com/favicon.ico">
+    <link rel="shortcut icon" type="image/x-icon" href="https://worldofwarcraft.blizzard.com/favicon.ico">
+
     <?php wp_head(); ?>
     <style>
         /* Institutional Header Redesign */
