@@ -85,3 +85,8 @@ require ACORE_THEME_DIR . '/inc/dev/info.php';
 add_action('login_enqueue_scripts', function() {
     wp_enqueue_style('acore-login-css', ACORE_THEME_URI . '/assets/css/login.css', [], acore_theme_asset_version('assets/css/login.css'));
 });
+
+/**
+ * Remove the WordPress Admin Bar from the frontend for all users.
+ */
+add_filter('show_admin_bar', '__return_false');
