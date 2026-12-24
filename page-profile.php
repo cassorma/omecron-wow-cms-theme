@@ -311,19 +311,32 @@ $user = wp_get_current_user();
 <script>
 (function() {
     document.addEventListener('DOMContentLoaded', function() {
+        const ajaxUrl = '<?php echo admin_url('admin-ajax.php'); ?>';
+        
+        async function apiCall(action, extraParams = {}) {
+            try {
+                const params = new URLSearchParams({
+                    action: action,
+                    nonce: '<?php echo wp_create_nonce('acore-tool-nonce'); ?>',
+                    ...extraParams
+                });
+                const response = await fetch(ajaxUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                    body: params
+                });
+                return await response.json();
+            } catch (e) {
+                console.error('API Error:', e);
+                return { success: false, data: 'Connection failed' };
+            }
+        }
+        
         // 1. Load Characters
         async function loadCharacters() {
             const list = document.getElementById('acore-char-list');
             try {
-                const response = await fetch('<?php echo admin_url('admin-ajax.php'); ?>', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-                    body: new URLSearchParams({
-                        action: 'acore_get_characters',
-                        nonce: '<?php echo wp_create_nonce('acore-char-nonce'); ?>',
-                    })
-                });
-                const data = await response.json();
+                const data = await apiCall('acore_get_characters', { nonce: '<?php echo wp_create_nonce('acore-char-nonce'); ?>' });
                 if (data.success && data.data.length > 0) {
                     list.innerHTML = data.data.map(char => `
                         <tr>
@@ -351,15 +364,7 @@ $user = wp_get_current_user();
         async function loadConnections() {
             const list = document.getElementById('acore-conn-list');
             try {
-                const response = await fetch('<?php echo admin_url('admin-ajax.php'); ?>', {
-                    method: 'POST
-                    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-                    body: new URLSearchParams({
-                        action: 'acore_get_connections',
-                        nonce: '<?php echo wp_create_nonce('acore-conn-nonce'); ?>',
-                    })
-                });
-                const data = await response.json();
+                const data = await apiCall('acore_get_connections', { nonce: '<?php echo wp_create_nonce('acore-conn-nonce'); ?>' });
                 if (data.success && data.data.length > 0) {
                     list.innerHTML = data.data.map(conn => `<li><span>${conn.ip}</span><span>${conn.date}</span></li>`).join('');
                 } else {
@@ -370,21 +375,37 @@ $user = wp_get_current_user();
             }
         }
         loadConnections();
+        
+        // 3. Security Buttons
+        document.getElementById('btn-reset-pass').addEventListener('click', async () => {
+            const res = await apiCall('acore_reset_password');
+            alert(res.success ? res.data : 'Error: ' + res.data);
+        });
+        
+        document.getElementById('btn-setup-mfa').addEventListener('click', async () => {
+            const res = await apiCall('acore_setup_mfa');
+            alert(res.success ? res.data : 'Error: ' + res.data);
+        });
     });
 })();
 
 async function handleTool(tool, charId) {
-    const response = await fetch('<?php echo admin_url('admin-ajax.php'); ?>', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-        body: new URLSearchParams({
-            action: 'acore_char_tool_' + tool,
-            charId: charId,
-            nonce: '<?php echo wp_create_nonce('acore-tool-nonce'); ?>',
-        })
-    });
-    const data = await response.json();
-    alert(data.success ? data.data : 'Error: ' + data.data);
+    const ajaxUrl = '<?php echo admin_url('admin-ajax.php'); ?>';
+    try {
+        const response = await fetch(ajaxUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            body: new URLSearchParams({
+                action: 'acore_char_tool_' + tool,
+                charId: charId,
+                nonce: '<?php echo wp_create_nonce('acore-tool-nonce'); ?>',
+            })
+        });
+        const data = await response.json();
+        alert(data.success ? data.data : 'Error: ' + data.data);
+    } catch (e) {
+        alert('Connection failed.');
+    }
 }
 </script>
 
