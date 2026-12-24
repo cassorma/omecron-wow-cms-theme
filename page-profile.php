@@ -75,8 +75,8 @@ $user = wp_get_current_user();
         <div class="acore-profile-card">
             <h3>Security & Logs</h3>
             <div class="acore-profile-actions">
-                <button id="btn-reset-pass" class="acore-profile-btn">Reset Password</button>
-                <button id="btn-setup-mfa" class="acore-profile-btn">Setup MFA</button>
+                <a href="<?php echo esc_url(home_url('/my-account/edit-account')); ?>" class="acore-profile-btn">Reset Password</a>
+                <a href="<?php echo esc_url(home_url('/my-account/edit-account')); ?>" class="acore-profile-btn">Setup MFA</a>
             </div>
             <div class="acore-conn-logs">
                 <h4>Recent Connections</h4>
@@ -255,6 +255,8 @@ $user = wp_get_current_user();
         align-items: center;
         justify-content: center;
         gap: 10px;
+        text-decoration: none !important;
+        text-align: center !important;
     }
     .acore-profile-btn:hover {
         background: #f0f0f0 !important;
@@ -340,9 +342,9 @@ $user = wp_get_current_user();
                 if (data.success && data.data.length > 0) {
                     list.innerHTML = data.data.map(char => `
                         <tr>
-                            <td><div class="char-cell-info"><img src="${char.icon}" class="char-icon"> ${char.name}</div></td>
+                            <td><div class="char-cell-info"><img src="${char.icon}" class="char-icon" onerror="this.src='https://cdn-icons-png.flaticon.com/512/1033/1033915.png'"> ${char.name}</div></td>
                             <td>${char.level}</td>
-                            <td><div class="char-cell-info"><img src="${char.class_icon}" class="char-icon"> ${char.class}</div></td>
+                            <td><div class="char-cell-info"><img src="${char.class_icon}" class="char-icon" onerror="this.src='https://cdn-icons-png.flaticon.com/512/1033/1033915.png'"> ${char.class}</div></td>
                             <td>
                                 <div class="char-actions">
                                     <button class="acore-tool-btn" title="Unstuck" onclick="handleTool('unstick', ${char.id})">❄️</button>
@@ -375,17 +377,6 @@ $user = wp_get_current_user();
             }
         }
         loadConnections();
-        
-        // 3. Security Buttons
-        document.getElementById('btn-reset-pass').addEventListener('click', async () => {
-            const res = await apiCall('acore_reset_password');
-            alert(res.success ? res.data : 'Error: ' + res.data);
-        });
-        
-        document.getElementById('btn-setup-mfa').addEventListener('click', async () => {
-            const res = await apiCall('acore_setup_mfa');
-            alert(res.success ? res.data : 'Error: ' + res.data);
-        });
     });
 })();
 

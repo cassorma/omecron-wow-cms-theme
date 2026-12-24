@@ -36,11 +36,11 @@ add_filter('woocommerce_placeholder_img', function ($html, $size = 'woocommerce_
     $width  = !empty($dimensions['width']) ? (int) $dimensions['width'] : '';
     $height = !empty($dimensions['height']) ? (int) $dimensions['height'] : '';
     return sprintf(
-        '<img src="%s" alt="%s" class="woocommerce-placeholder wp-post-image acore-placeholder-logo"%s%s loading="lazy" decoding="async" />',
+        '<img src=\"%s\" alt=\"%s\" class=\"woocommerce-placeholder wp-post-image acore-placeholder-logo\"%s%s loading=\"lazy\" decoding=\"async\" />',
         esc_url(ACORE_THEME_URI . '/assets/images/azerothcore-logo.png'),
         esc_attr__('AzerothCore', 'acore-development'),
-        $width ? ' width="' . $width . '"' : '',
-        $height ? ' height="' . $height . '"' : '',
+        $width ? ' width=\"' . $width . '\"' : '',
+        $height ? ' height=\"' . $height . '\"' : '',
     );
 }, 10, 3);
 
@@ -118,7 +118,7 @@ add_action('wp_ajax_acore_char_tool_unstick', function() {
     try {
         $services = \ACore\Manager\ACoreServices::I();
         $user = wp_get_current_user();
-        $result = $services->getServerSoap()->unstickCharacter($user->user_login);
+        $result = $services->getServerSoap()->executeCommand('.acore unstick ' . $user->user_login);
         wp_send_json_success($result ?: 'Character unstuck successfully!');
     } catch (Throwable $e) {
         wp_send_json_error($e->getMessage());
@@ -131,7 +131,7 @@ add_action('wp_ajax_acore_char_tool_mail', function() {
     try {
         $services = \ACore\Manager\ACoreServices::I();
         $user = wp_get_current_user();
-        $result = $services->getServerSoap()->returnMail($user->user_login);
+        $result = $services->getServerSoap()->executeCommand('.acore returnmail ' . $user->user_login);
         wp_send_json_success($result ?: 'Unread mail returned!');
     } catch (Throwable $e) {
         wp_send_json_error('Feature not supported or ' . $e->getMessage());
@@ -144,7 +144,7 @@ add_action('wp_ajax_acore_char_tool_hearth', function() {
     try {
         $services = \ACore\Manager\ACoreServices::I();
         $user = wp_get_current_user();
-        $result = $services->getServerSoap()->teleportToHearth($user->user_login);
+        $result = $services->getServerSoap()->executeCommand('.acore teleporthearth ' . $user->user_login);
         wp_send_json_success($result ?: 'Teleported to hearth!');
     } catch (Throwable $e) {
         wp_send_json_error('Feature not supported or ' . $e->getMessage());
@@ -173,7 +173,7 @@ add_action('admin_head', function() {
         .wp-core-ui .button-primary { background: #ffffff !important; color: #003366 !important; border: none !important; font-weight: 700 !important; }
         .wrap h1 { color: white !important; }
         .wp-core-ui .form-table th { color: rgba(255,255,255,0.7) !important; }
-        input[type="text"], input[type="password"], textarea { background: rgba(255,255,255,0.1) !important; color: white !important; border: 1px solid rgba(255,255,255,0.2) !important; }
+        input[type=\"text\"], input[type=\"password\"], textarea { background: rgba(255,255,255,0.1) !important; color: white !important; border: 1px solid rgba(255,255,255,0.2) !important; }
     </style>';
 });
 
