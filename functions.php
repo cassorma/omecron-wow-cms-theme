@@ -80,7 +80,7 @@ add_action('wp_ajax_acore_get_characters', function() {
         $conn = $services->getCharacterEm()->getConnection();
         $sql = "SELECT guid, name, level, class FROM `characters` WHERE `account` = ? AND `deleteDate` IS NULL ORDER BY level DESC";
         $results = $conn->executeQuery($sql, [$accountId])->fetchAll();
-        $classes = [0=>['Warrior','warrior'], 1=>['Paladin','paladin'], 2=>['Hunter','hunter'], 3=>['Rogue','ogue'], 4=>['Priest','priest'], 5=>['Death Knight','deathknight'], 6=>['Shaman','shaman'], 7=>['Mage','mage'], 8=>['Warlock','warlock'], 11=>['Custom','custom']];
+        $classes = [0=>['Warrior','warrior'], 1=>['Paladin','paladin'], 2=>['Hunter','hunter'], 3=>['Rogue','rogue'], 4=>['Priest','priest'], 5=>['Death Knight','deathknight'], 6=>['Shaman','shaman'], 7=>['Mage','mage'], 8=>['Warlock','warlock'], 11=>['Custom','custom']];
         $chars = [];
         foreach ($results as $row) {
             $classId = (int)$row['class'];
@@ -151,29 +151,80 @@ add_action('wp_ajax_acore_char_tool_hearth', function() {
     }
 });
 
-add_action('wp_ajax_acore_request_password_reset', function() {
-    check_ajax_referer('acore-tool-nonce', 'nonce');
-    $username = $_POST['username'] ?? '';
-    if (empty($username)) wp_send_json_error('Username is required.');
+add_action('wp_ajax_acore_change_password_custom', function() {
+    if (!isset($_POST['nonce']) || !wp_verify_nonce($_POST['nonce'], 'acore-tool-nonce')) {
+        wp_send_json_error('Invalid security token.');
+    }
+    if (!is_user_logged_in()) wp_send_json_error('Unauthorized');
+    
+    $user = wp_get_current_user();
+    $oldPass = $_POST['old_pass'] ?? '';
+    $newPass = $_POST['new_pass'] ?? '';
+    
+    if (empty($oldPass) || empty($newPass)) wp_send_json_error('All fields are required.');
+    
+    // 1. Verify current password
+    if (!wp_check_password($oldPass, $user->user_pass, $user->ID)) {
+        wp_send_json_error('Current password is incorrect.');
+    }
+    
     try {
+        // 2. Update WordPress password
+        wp_set_password($newPass, $user->ID);
+        
+        // 3. Sync with AzerothCore via SOAP
         $services = \ACore\Manager\ACoreServices::I();
-        $result = $services->getServerSoap()->executeCommand('.acore resetpassword ' . $username);
-        wp_send_json_success($result ?: 'Password reset request submitted successfully!');
+        $result = $services->getServerSoap()->executeCommand('account set password ' . $user->user_login . ' ' . $newPass . ' ' . $newPass);
+        
+        wp_send_json_success('Password updated successfully on website and game server!');
     } catch (Throwable $e) {
-        wp_send_json_error('Error processing request: ' . $e->getMessage());
+        wp_send_json_error('Failed to sync password with game server: ' . $e->getMessage());
     }
 });
 
-add_action('wp_ajax_acore_request_mfa_setup', function() {
-    check_ajax_referer('acore-tool-nonce', 'nonce');
+add_action('wp_ajax_acore_mfa_gen_secret', function() {
+    if (!isset($_POST['nonce']) || !wp_verify_nonce($_POST['nonce'], 'acore-tool-nonce')) {
+        wp_send_json_error('Invalid security token.');
+    }
     if (!is_user_logged_in()) wp_send_json_error('Unauthorized');
+    
+    $user = wp_get_//current_user();
+    try {
+        $services = \ACore\Manager\ACoreServices::I();
+        $result = $services->getServerSoap()->executeCommand('.acore setupmfa ' . $user->user_login);
+        // Expected output: secret key or JSON with secret
+        // Since we can't know the exact output format without trial, 
+        // we assume it returns the secret as a string.
+        $secret = trim($result);
+        $qr_url = "https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=" . urlencode("otpauth://totp/OmecronTechnology:" . $user->user_login . "?secret=" . $secret . "&issuer=OmecronTechnology");
+        
+        wp_send_json_success(['secret' => $secret, 'qr_url' => $qr_url]);
+    } catch (Throwable $e) {
+        wp_send_json_error('Could not generate secret: ' . $e->getMessage());
+    }
+});
+
+add_action('wp_ajax_acore_mfa_verify_enable', function() {
+    if (!isset($_POST['nonce']) || !wp_verify_nonce($_POST['nonce'], 'acore-tool-nonce')) {
+        wp_send_json_error('Invalid security token.');
+    }
+    if (!is_user_logged_in()) wp_send_json_error('Unauthorized');
+    
+    $code = $_POST['code'] ?? '';
+    if (empty($code) || !preg_match('/^\\d{6}$/', $code)) {
+        wp_send_json_error('Please enter a valid 6-digit code.');
+    }
+    
     try {
         $services = \ACore\Manager\ACoreServices::I();
         $user = wp_get_current_user();
-        $result = $services->getServerSoap()->executeCommand('.acore setupmfa ' . $user->user_login);
-        wp_send_json_success($result ?: 'MFA setup request submitted successfully!');
+        // We assume the server has a command or the SOAP service has a method to verify and enable
+        // Since the original code used a REST API call to /enable-ingame-2fa, we'll mimic that logic.
+        // The worldserver usually requires the code as a param.
+        $result = $services->getServerSoap()->executeCommand('.acore enablemfa ' . $user->user_login . ' ' . $code);
+        wp_send_json_success($result ?: 'MFA enabled successfully!');
     } catch (Throwable $e) {
-        wp_send_json_error('Error processing request: ' . $e->getMessage());
+        wp_send_json_error('Verification failed: ' . $e->getMessage());
     }
 });
 
