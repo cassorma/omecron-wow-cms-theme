@@ -132,3 +132,46 @@ add_action('admin_init', function() {
         exit;
     }
 });
+
+/**
+ * AJAX Handler for Get Unstuck character functionality.
+ */
+add_action('wp_ajax_acore_unstick_character', function() {
+    check_ajax_nonce('acore-unstick-nonce', 'nonce');
+
+    if (!is_user_logged_in()) {
+        wp_send_json_error('You must be logged in to use this feature.');
+    }
+
+     = wp_get_current_user();
+    
+    try {
+        if (!class_exists('ACore\Manager\ACoreServices')) {
+            throw new Exception('ACore services are currently unavailable.');
+        }
+        
+         = \ACore\Manager\ACoreServices::I();
+         = ->getServerSoap();
+        
+        // We use the WordPress username as the game account name
+        // The SOAP method 'unstickCharacter' is the standard for this feature
+         = ->unstickCharacter(->user_login);
+        
+        wp_send_json_success( ?: 'Your characters have been unstuck successfully!');
+    } catch (Throwable ) {
+        wp_send_json_error('Server Error: ' . ->getMessage());
+    }
+});
+
+/**
+ * Force the WooCommerce My Account page to use our custom Player Profile template.
+ */
+add_filter('template_include', function() {
+    if (function_exists('is_account_page') && is_account_page()) {
+         = ACORE_THEME_DIR . '/page-profile.php';
+        if (file_exists()) {
+            return ;
+        }
+    }
+    return ;
+});
