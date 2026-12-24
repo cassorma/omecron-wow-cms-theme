@@ -75,8 +75,8 @@ $user = wp_get_current_user();
         <div class="acore-profile-card">
             <h3>Security & Logs</h3>
             <div class="acore-profile-actions">
-                <a href="<?php echo esc_url(home_url('/my-account/edit-account')); ?>" class="acore-profile-btn">Reset Password</a>
-                <a href="<?php echo esc_url(home_url('/my-account/edit-account')); ?>" class="acore-profile-btn">Setup MFA</a>
+                <a href="<?php echo esc_url(home_url('/password-reset/')); ?>" class="acore-profile-btn">Reset Password</a>
+                <a href="<?php echo esc_url(home_url('/mfa-setup/')); ?>" class="acore-profile-btn">Setup MFA</a>
             </div>
             <div class="acore-conn-logs">
                 <h4>Recent Connections</h4>
@@ -384,7 +384,7 @@ async function handleTool(tool, charId) {
     const ajaxUrl = '<?php echo admin_url('admin-ajax.php'); ?>';
     try {
         const response = await fetch(ajaxUrl, {
-            method: 'POST',
+            method: 'POST
             headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
             body: new URLSearchParams({
                 action: 'acore_char_tool_' + tool,

@@ -80,7 +80,7 @@ add_action('wp_ajax_acore_get_characters', function() {
         $conn = $services->getCharacterEm()->getConnection();
         $sql = "SELECT guid, name, level, class FROM `characters` WHERE `account` = ? AND `deleteDate` IS NULL ORDER BY level DESC";
         $results = $conn->executeQuery($sql, [$accountId])->fetchAll();
-        $classes = [0=>['Warrior','warrior'], 1=>['Paladin','paladin'], 2=>['Hunter','hunter'], 3=>['Rogue','rogue'], 4=>['Priest','priest'], 5=>['Death Knight','deathknight'], 6=>['Shaman','shaman'], 7=>['Mage','mage'], 8=>['Warlock','warlock']];
+        $classes = [0=>['Warrior','warrior'], 1=>['Paladin','paladin'], 2=>['Hunter','hunter'], 3=>['Rogue','ogue'], 4=>['Priest','priest'], 5=>['Death Knight','deathknight'], 6=>['Shaman','shaman'], 7=>['Mage','mage'], 8=>['Warlock','warlock'], 11=>['Custom','custom']];
         $chars = [];
         foreach ($results as $row) {
             $classId = (int)$row['class'];
@@ -147,20 +147,34 @@ add_action('wp_ajax_acore_char_tool_hearth', function() {
         $result = $services->getServerSoap()->executeCommand('.acore teleporthearth ' . $user->user_login);
         wp_send_json_success($result ?: 'Teleported to hearth!');
     } catch (Throwable $e) {
-        wp_send_json_error('Feature not supported or ' . $e->getMessage());
+        wp_send_json_error($e->getMessage());
     }
 });
 
-add_action('wp_ajax_acore_reset_password', function() {
+add_action('wp_ajax_acore_request_password_reset', function() {
     check_ajax_referer('acore-tool-nonce', 'nonce');
-    if (!is_user_logged_in()) wp_send_json_error('Unauthorized');
-    wp_send_json_success('Password reset request sent to your registered email!');
+    $username = $_POST['username'] ?? '';
+    if (empty($username)) wp_send_json_error('Username is required.');
+    try {
+        $services = \ACore\Manager\ACoreServices::I();
+        $result = $services->getServerSoap()->executeCommand('.acore resetpassword ' . $username);
+        wp_send_json_success($result ?: 'Password reset request submitted successfully!');
+    } catch (Throwable $e) {
+        wp_send_json_error('Error processing request: ' . $e->getMessage());
+    }
 });
 
-add_action('wp_ajax_acore_setup_mfa', function() {
+add_action('wp_ajax_acore_request_mfa_setup', function() {
     check_ajax_referer('acore-tool-nonce', 'nonce');
     if (!is_user_logged_in()) wp_send_json_error('Unauthorized');
-    wp_send_json_success('MFA Setup initiated. Please check your email for the setup link!');
+    try {
+        $services = \ACore\Manager\ACoreServices::I();
+        $user = wp_get_current_user();
+        $result = $services->getServerSoap()->executeCommand('.acore setupmfa ' . $user->user_login);
+        wp_send_json_success($result ?: 'MFA setup request submitted successfully!');
+    } catch (Throwable $e) {
+        wp_send_json_error('Error processing request: ' . $e->getMessage());
+    }
 });
 
 add_action('admin_head', function() {
@@ -183,6 +197,14 @@ add_filter('template_include', function($template) {
     $uri = $_SERVER['REQUEST_URI'] ?? '';
     if (strpos($uri, '/my-account/') !== false || (function_exists('is_account_page') && is_account_page())) {
         $custom_template = ACORE_THEME_DIR . '/page-profile.php';
+        if (file_exists($custom_template)) return $custom_template;
+    }
+    if (strpos($uri, '/password-reset/') !== false) {
+        $custom_template = ACORE_THEME_DIR . '/page-password-reset.php';
+        if (file_exists($custom_template)) return $custom_template;
+    }
+    if (strpos($uri, '/mfa-setup/') !== false) {
+        $custom_template = ACORE_THEME_DIR . '/page-mfa-setup.php';
         if (file_exists($custom_template)) return $custom_template;
     }
     return $template;
