@@ -72,16 +72,20 @@ $avatar_url = $custom_avatar ? $custom_avatar : get_avatar_url($user->ID);
                 <a href="<?php echo esc_url(home_url('/password-reset/')); ?>" class="acore-profile-btn">Reset Password</a>
                 <a href="<?php echo esc_url(home_url('/mfa-setup/')); ?>" class="acore-profile-btn">Setup MFA</a>
             </div>
+            
+        </div>
+
+        <!-- Character Management Card - Full Width -->
+                <div class="acore-profile-card">
+            <h3>Recent Connections</h3>
             <div class="acore-conn-logs">
-                <h4>Recent Connections</h4>
                 <ul id="acore-conn-list">
                     <li>Loading logs...</li>
                 </ul>
             </div>
         </div>
 
-        <!-- Character Management Card - Full Width -->
-        <div class="acore-profile-card acore-profile-card-full">
+<div class="acore-profile-card acore-profile-card-full">
             <h3>My Characters</h3>
             <div class="acore-char-list-container">
                 <table class="acore-char-table">
