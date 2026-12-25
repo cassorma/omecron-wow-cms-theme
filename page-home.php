@@ -57,7 +57,7 @@ get_header();
     .oh-cta { 
         display: inline-block; 
         background: #fff; 
-        color: #003366; 
+        color: #003366 !important; 
         padding: 18px 36px; 
         border-radius: 8px; 
         font-weight: 700; 
