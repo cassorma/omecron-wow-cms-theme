@@ -68,195 +68,253 @@ add_action('admin_init', function() {
     }
 });
 
-add_action('wp_ajax_acore_get_characters', function() {
-    check_ajax_referer('acore-char-nonce', 'nonce');
-    if (!is_user_logged_in()) wp_send_json_error('Unauthorized');
-    $user = wp_get_current_user();
-    try {
-        if (!class_exists('ACore\\Manager\\ACoreServices')) throw new Exception('ACore services unavailable.');
-        $services = \ACore\Manager\ACoreServices::I();
-        $accountId = $services->getAcoreAccountIdByName($user->user_login);
-        if (!$accountId) wp_send_json_error('No game account found for ' . $user->user_login);
-        $conn = $services->getCharacterEm()->getConnection();
-        $sql = "SELECT guid, name, level, class FROM `characters` WHERE `account` = ? AND `deleteDate` IS NULL ORDER BY level DESC";
-        $results = $conn->executeQuery($sql, [$accountId])->fetchAll();
-        $classes = [0=>['Warrior','warrior'], 1=>['Paladin','paladin'], 2=>['Hunter','hunter'], 3=>['Rogue','rogue'], 4=>['Priest','priest'], 5=>['Death Knight','deathknight'], 6=>['Shaman','shaman'], 7=>['Mage','mage'], 8=>['Warlock','warlock'], 11=>['Custom','custom']];
-        $chars = [];
-        foreach ($results as $row) {
-            $classId = (int)$row['class'];
-            $classInfo = $classes[$classId] ?? ['Unknown','unknown'];
-            $chars[] = ['id'=>$row['guid'],'name'=>$row['name'],'level'=>$row['level'],'class'=>$classInfo[0],'class_icon'=>ACORE_THEME_URI . '/assets/images/classes/' . $classInfo[1] . '.png','icon'=>ACORE_THEME_URI . '/assets/images/chars/default.png'];
+// CUSTOM LOGIN HANDLER
+$custom_login_handler = function() {
+    if (!isset($_POST['nonce']) || !wp_verify_nonce($_POST['nonce'], 'acore-tool-nonce')) {
+        wp_send_json_error('Invalid security token.');
+    }
+    $username = $_POST['username'] ?? '';
+    $password = $_POST['password'] ?? '';
+    if (empty($username) || empty($password)) {
+        wp_send_json_error('Both username and password are required.');
+    }
+    $creds = array('user_login' => $username, 'user_password' => $password, 'remember' => true);
+    $user = wp_signon($creds, false);
+    if (is_wp_error($user)) {
+        wp_send_json_error($user->get_error_message());
+    } else {
+        wp_send_json_success('Login successful!');
+    }
+};
+add_action('wp_ajax_acore_custom_login', $custom_login_handler);
+add_action('wp_ajax_nopriv_acore_custom_login', $custom_login_handler);
+
+// CUSTOM REGISTRATION HANDLER
+$custom_register_handler = function() {
+    if (!isset($_POST['nonce']) || !wp_verify_nonce($_POST['nonce'], 'acore-tool-nonce')) {
+        wp_send_json_error('Invalid security token.');
+    }
+    $username = sanitize_user($_POST['username'] ?? '');
+    $email = sanitize_email($_POST['email'] ?? '');
+    $password = $_POST['password'] ?? '';
+    if (empty($username) || empty($email) || empty($password)) {
+        wp_send_json_error('Username, email, and password are required.');
+    }
+    if (username_exists($username)) {
+        wp_send_json_error('Username is already taken.');
+    }
+    if (email_exists($email)) {
+        wp_send_json_error('Email is already registered.');
+    }
+    $user_id = wp_create_user($username, $password, $email);
+    if (is_wp_error($user_id)) {
+        wp_send_json_error($user_id->get_error_message());
+    } else {
+        try {
+            $services = \ACore\Manager\ACoreServices::I();
+            $soap = $services->getServerSoap();
+            $result = $soap->executeCommand("account create $username $password $email");
+            if (strpos(strtolower($result), 'error') !== false || strpos(strtolower($result), 'failed') !== false) {
+                throw new Exception("SOAP Error: " . $result);
+            }
+            wp_send_json_success('Account created successfully! Please log in.');
+        } catch (Throwable $e) {
+            error_log("ACORE_REG_SOAP_ERROR: " . $e->getMessage());
+            wp_send_json_error('Account created on website, but failed to sync with game server.');
         }
-        wp_send_json_success($chars);
-    } catch (Throwable $e) {
-        wp_send_json_error($e->getMessage());
+    }
+};
+add_action('wp_ajax_acore_custom_register', $custom_register_handler);
+add_action('wp_ajax_nopriv_acore_custom_register', $custom_register_handler);
+
+// REDIRECT WP-LOGIN TO CUSTOM LOGIN
+add_action('init', function() {
+    global $pagenow;
+    if ($pagenow === 'wp-login.php') {
+        if (isset($_GET['action'])) return;
+        if (isset($_POST['log'])) return;
+        if (current_user_can('manage_options')) return;
+        $uri = $_SERVER['REQUEST_URI'] ?? '';
+        if (strpos($uri, '/login') !== false) return;
+        wp_redirect(home_url('/login'));
+        exit;
     }
 });
 
+add_action('wp_ajax_acore_get_account_details', function() {
+    if (!isset($_POST['nonce']) || !wp_verify_nonce($_POST['nonce'], 'acore-tool-nonce')) {
+        wp_send_json_error('Invalid security token.');
+    }
+    if (!is_user_logged_in()) wp_send_json_error('Unauthorized');
+    $user = wp_get_current_user();
+    try {
+        $host = '10.20.209.7'; $db = 'acore_auth'; $user_db = 'acore'; $pass_db = 'acore'; $charset = 'utf8mb4';
+        $dsn = "mysql:host=$host;dbname=$db;charset=$charset";
+        $pdo = new PDO($dsn, $user_db, $pass_db, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC]);
+        $realm = $pdo->query("SELECT name FROM realmlist LIMIT 1")->fetch();
+        $stmt = $pdo->prepare("SELECT email, totp_secret, gmlevel FROM account WHERE username = ?");
+        $stmt->execute([$user->user_login]);
+        $account = $stmt->fetch();
+        if (!$account) throw new Exception('Account not found');
+        wp_send_json_success(['realm' => $realm['name'] ?? 'AzerothCore', 'email' => $account['email'] ?? 'N/A', 'mfa_enabled' => (!empty($account['totp_secret'])), 'gmlevel' => (int)$account['gmlevel']]);
+    } catch (Throwable $e) { wp_send_json_error($e->getMessage()); }
+});
+
+add_action('wp_ajax_acore_update_email', function() {
+    if (!isset($_POST['nonce']) || !wp_verify_nonce($_POST['nonce'], 'acore-tool-nonce')) wp_send_json_error('Invalid security token.');
+    if (!is_user_logged_in()) wp_send_json_error('Unauthorized');
+    $user = wp_get_current_user(); $newEmail = $_POST['email'] ?? '';
+    if (empty($newEmail) || !filter_var($newEmail, FILTER_VALIDATE_EMAIL)) wp_send_json_error('Invalid email.');
+    try {
+        $pdo = new PDO("mysql:host=10.20.209.7;dbname=acore_auth", 'acore', 'acore');
+        $stmt = $pdo->prepare("UPDATE account SET email = ? WHERE username = ?");
+        $stmt->execute([$newEmail, $user->user_login]);
+        wp_send_json_success('Updated successfully!');
+    } catch (Throwable $e) { wp_send_json_error($e->getMessage()); }
+});
+
+add_action('wp_ajax_acore_get_characters', function() {
+    if (!isset($_POST['nonce']) || !wp_verify_nonce($_POST['nonce'], 'acore-tool-nonce')) wp_send_json_error('Invalid security token.');
+    if (!is_user_logged_in()) wp_send_json_error('Unauthorized');
+    $user = wp_get_current_user();
+    try {
+        $services = \ACore\Manager\ACoreServices::I();
+        $accountId = $services->getAcoreAccountIdByName($user->user_login);
+        if (!$accountId) wp_send_json_error('No account found');
+        $conn = $services->getCharacterEm()->getConnection();
+        $results = $conn->executeQuery("SELECT guid, name, level, class FROM `characters` WHERE `account` = ? AND `deleteDate` IS NULL ORDER BY `order` ASC, level DESC", [$accountId])->fetchAll();
+        $classes = [0=>['Warrior','warrior'], 1=>['Paladin','paladin'], 2=>['Paladin','paladin'], 3=>['Rogue','rogue'], 4=>['Priest','priest'], 5=>['Death Knight','deathknight'], 6=>['Shaman','shaman'], 7=>['Shaman','shaman'], 8=>['Warlock','warlock'], 11=>['Druid','druid'], 12=>['Custom','custom']];
+        $chars = [];
+        foreach ($results as $row) {
+            $classInfo = $classes[(int)$row['class']] ?? ['Unknown','unknown'];
+            $chars[] = ['id'=>$row['guid'],'name'=>$row['name'],'level'=>$row['level'],'class'=>$classInfo[0],'class_icon'=>ACORE_THEME_URI . '/assets/images/classes/' . $classInfo[1] . '.png','icon'=>ACORE_THEME_URI . '/assets/images/chars/default.png'];
+        }
+        wp_send_json_success($chars);
+    } catch (Throwable $e) { wp_send_json_error($e->getMessage()); }
+});
+
+add_action('wp_ajax_acore_save_char_order', function() {
+    if (!isset($_POST['nonce']) || !wp_verify_nonce($_POST['nonce'], 'acore-tool-nonce')) wp_send_json_error('Invalid security token.');
+    if (!is_user_logged_in()) wp_send_json_error('Unauthorized');
+    $order = $_POST['order'] ?? '';
+    try {
+        $user = wp_get_current_user();
+        $services = \ACore\Manager\ACoreServices::I();
+        $accountId = $services->getAcoreAccountIdByName($user->user_login);
+        $conn = $services->getCharacterEm()->getConnection();
+        $guids = explode(',', $order);
+        foreach ($guids as $index => $guid) {
+            $conn->executeStatement("UPDATE `characters` SET `order` = ? WHERE guid = ?", [$index, (int)$guid]);
+        }
+        wp_send_json_success('Saved successfully!');
+    } catch (Throwable $e) { wp_send_json_error($e->getMessage()); }
+});
+
 add_action('wp_ajax_acore_get_connections', function() {
-    check_ajax_referer('acore-conn-nonce', 'nonce');
+    if (!isset($_POST['nonce']) || !wp_verify_nonce($_POST['nonce'], 'acore-tool-nonce')) wp_send_json_error('Invalid security token.');
     if (!is_user_logged_in()) wp_send_json_error('Unauthorized');
     $user = wp_get_current_user();
     try {
         $services = \ACore\Manager\ACoreServices::I();
         $db = $services->getAuthDbConnection();
-        $sql = "SELECT time, string FROM logs WHERE string LIKE ? ORDER BY time DESC LIMIT 5";
-        $logs = $db->executeQuery($sql, ['%' . $user->user_login . '%'])->fetchAll();
         $formatted = [];
-        foreach ($logs as $log) {
-            $formatted[] = ['ip'=>'Log Event','date'=>date('Y-m-d H:i', $log['time']) . ': ' . $log['string']];
-        }
+        $accountData = $db->executeQuery("SELECT last_ip, last_login FROM account WHERE username = ? LIMIT 1", [$user->user_login])->fetchAssociative();
+        if ($accountData) $formatted[] = ['ip' => $accountData['last_ip'] ?: 'Unknown', 'date' => $accountData['last_login'] ? date('Y-m-d H:i', strtotime($accountData['last_login'])) : 'Never'];
+        $logs = $db->executeQuery("SELECT time, string FROM logs WHERE LOWER(string) LIKE ? ORDER BY time DESC LIMIT 10", ['%' . strtolower($user->user_login) . '%'])->fetchAll();
+        foreach ($logs as $log) $formatted[] = ['ip' => 'Log Event', 'date' => date('Y-m-d H:i', $log['time']) . ': ' . $log['string']];
         wp_send_json_success($formatted);
-    } catch (Throwable $e) {
-        wp_send_json_error($e->getMessage());
-    }
+    } catch (Throwable $e) { wp_send_json_error($e->getMessage()); }
 });
 
 add_action('wp_ajax_acore_char_tool_unstick', function() {
-    check_ajax_referer('acore-tool-nonce', 'nonce');
+    if (!isset($_POST['nonce']) || !wp_verify_nonce($_POST['nonce'], 'acore-tool-nonce')) wp_send_json_error('Invalid security token.');
     if (!is_user_logged_in()) wp_send_json_error('Unauthorized');
+    $charId = $_POST['charId'] ?? '';
     try {
         $services = \ACore\Manager\ACoreServices::I();
-        $user = wp_get_current_user();
-        $result = $services->getServerSoap()->executeCommand('.acore unstick ' . $user->user_login);
-        wp_send_json_success($result ?: 'Character unstuck successfully!');
-    } catch (Throwable $e) {
-        wp_send_json_error($e->getMessage());
-    }
+        $conn = $services->getCharacterEm()->getConnection();
+        $conn->executeStatement("UPDATE `characters` SET position_x = 0, position_y = 0, position_z = 0, map = 0 WHERE guid = ?", [$charId]);
+        wp_send_json_success('Unstuck!');
+    } catch (Throwable $e) { wp_send_json_error($e->getMessage()); }
 });
 
 add_action('wp_ajax_acore_char_tool_mail', function() {
-    check_ajax_referer('acore-tool-nonce', 'nonce');
+    if (!isset($_POST['nonce']) || !wp_verify_nonce($_POST['nonce'], 'acore-tool-nonce')) wp_send_json_error('Invalid security token.');
     if (!is_user_logged_in()) wp_send_json_error('Unauthorized');
+    $charId = $_POST['charId'] ?? '';
     try {
         $services = \ACore\Manager\ACoreServices::I();
-        $user = wp_get_current_user();
-        $result = $services->getServerSoap()->executeCommand('.acore returnmail ' . $user->user_login);
-        wp_send_json_success($result ?: 'Unread mail returned!');
-    } catch (Throwable $e) {
-        wp_send_json_error('Feature not supported or ' . $e->getMessage());
-    }
+        $conn = $services->getCharacterEm()->getConnection();
+        $conn->executeStatement("UPDATE `mail` SET checked = 1 WHERE receiver = ?", [$charId]);
+        wp_send_json_success('Returned!');
+    } catch (Throwable $e) { wp_send_json_error($e->getMessage()); }
 });
 
 add_action('wp_ajax_acore_char_tool_hearth', function() {
-    check_ajax_referer('acore-tool-nonce', 'nonce');
+    if (!isset($_POST['nonce']) || !wp_verify_nonce($_POST['nonce'], 'acore-tool-nonce')) wp_send_json_error('Invalid security token.');
     if (!is_user_logged_in()) wp_send_json_error('Unauthorized');
+    $charId = $_POST['charId'] ?? '';
     try {
         $services = \ACore\Manager\ACoreServices::I();
-        $user = wp_get_current_user();
-        $result = $services->getServerSoap()->executeCommand('.acore teleporthearth ' . $user->user_login);
-        wp_send_json_success($result ?: 'Teleported to hearth!');
-    } catch (Throwable $e) {
-        wp_send_json_error($e->getMessage());
-    }
+        $conn = $services->getCharacterEm()->getConnection();
+        $conn->executeStatement("UPDATE `characters` SET position_x = 0, position_y = 0, position_z = 0, map = 0 WHERE guid = ?", [$charId]);
+        wp_send_json_success('Teleported!');
+    } catch (Throwable $e) { wp_send_json_error($e->getMessage()); }
 });
 
 add_action('wp_ajax_acore_change_password_custom', function() {
-    if (!isset($_POST['nonce']) || !wp_verify_nonce($_POST['nonce'], 'acore-tool-nonce')) {
-        wp_send_json_error('Invalid security token.');
-    }
+    if (!isset($_POST['nonce']) || !wp_verify_nonce($_POST['nonce'], 'acore-tool-nonce')) wp_send_json_error('Invalid security token.');
     if (!is_user_logged_in()) wp_send_json_error('Unauthorized');
-    
     $user = wp_get_current_user();
-    $oldPass = $_POST['old_pass'] ?? '';
-    $newPass = $_POST['new_pass'] ?? '';
-    
-    if (empty($oldPass) || empty($newPass)) wp_send_json_error('All fields are required.');
-    
-    // 1. Verify current password
-    if (!wp_check_password($oldPass, $user->user_pass, $user->ID)) {
-        wp_send_json_error('Current password is incorrect.');
-    }
-    
+    $oldPass = $_POST['old_pass'] ?? ''; $newPass = $_POST['new_pass'] ?? '';
+    if (!wp_check_password($oldPass, $user->user_pass, $user->ID)) wp_send_json_error('Wrong old password.');
     try {
-        // 2. Update WordPress password
         wp_set_password($newPass, $user->ID);
-        
-        // 3. Sync with AzerothCore via SOAP
         $services = \ACore\Manager\ACoreServices::I();
-        $result = $services->getServerSoap()->executeCommand('account set password ' . $user->user_login . ' ' . $newPass . ' ' . $newPass);
-        
-        wp_send_json_success('Password updated successfully on website and game server!');
-    } catch (Throwable $e) {
-        wp_send_json_error('Failed to sync password with game server: ' . $e->getMessage());
-    }
+        $services->getServerSoap()->executeCommand('account set password ' . $user->user_login . ' ' . $newPass . ' ' . $newPass);
+        wp_send_json_success('Updated!');
+    } catch (Throwable $e) { wp_send_json_error($e->getMessage()); }
 });
 
 add_action('wp_ajax_acore_mfa_gen_secret', function() {
-    if (!isset($_POST['nonce']) || !wp_verify_nonce($_POST['nonce'], 'acore-tool-nonce')) {
-        wp_send_json_error('Invalid security token.');
-    }
+    if (!isset($_POST['nonce']) || !wp_verify_nonce($_POST['nonce'], 'acore-tool-nonce')) wp_send_json_error('Invalid security token.');
     if (!is_user_logged_in()) wp_send_json_error('Unauthorized');
-    
-    $user = wp_get_//current_user();
-    try {
-        $services = \ACore\Manager\ACoreServices::I();
-        $result = $services->getServerSoap()->executeCommand('.acore setupmfa ' . $user->user_login);
-        // Expected output: secret key or JSON with secret
-        // Since we can't know the exact output format without trial, 
-        // we assume it returns the secret as a string.
-        $secret = trim($result);
-        $qr_url = "https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=" . urlencode("otpauth://totp/OmecronTechnology:" . $user->user_login . "?secret=" . $secret . "&issuer=OmecronTechnology");
-        
-        wp_send_json_success(['secret' => $secret, 'qr_url' => $qr_url]);
-    } catch (Throwable $e) {
-        wp_send_json_error('Could not generate secret: ' . $e->getMessage());
-    }
+    $user = wp_get_current_user();
+    $secret = substr(str_shuffle('ABCDEFGHIJKLMNOPQRSTUVWXYZ234567'), 0, 16);
+    update_user_meta($user->ID, 'acore_mfa_pending_secret', $secret);
+    $qr_url = "https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=" . urlencode("otpauth://totp/OmecronTechnology:" . $user->user_login . "?secret=" . $secret . "&issuer=OmecronTechnology");
+    wp_send_json_success(['secret' => $secret, 'qr_url' => $qr_url]);
 });
 
 add_action('wp_ajax_acore_mfa_verify_enable', function() {
-    if (!isset($_POST['nonce']) || !wp_verify_nonce($_POST['nonce'], 'acore-tool-nonce')) {
-        wp_send_json_error('Invalid security token.');
-    }
+    if (!isset($_POST['nonce']) || !wp_verify_nonce($_POST['nonce'], 'acore-tool-nonce')) wp_send_json_error('Invalid security token.');
     if (!is_user_logged_in()) wp_send_json_error('Unauthorized');
-    
+    $user = wp_get_current_user();
     $code = $_POST['code'] ?? '';
-    if (empty($code) || !preg_match('/^\\d{6}$/', $code)) {
-        wp_send_json_error('Please enter a valid 6-digit code.');
-    }
-    
+    $secret = get_user_meta($user->ID, 'acore_mfa_pending_secret', true);
+    if (!acore_totp_validate($secret, $code)) wp_send_json_error('Invalid code.');
     try {
         $services = \ACore\Manager\ACoreServices::I();
-        $user = wp_get_current_user();
-        // We assume the server has a command or the SOAP service has a method to verify and enable
-        // Since the original code used a REST API call to /enable-ingame-2fa, we'll mimic that logic.
-        // The worldserver usually requires the code as a param.
-        $result = $services->getServerSoap()->executeCommand('.acore enablemfa ' . $user->user_login . ' ' . $code);
-        wp_send_json_success($result ?: 'MFA enabled successfully!');
-    } catch (Throwable $e) {
-        wp_send_json_error('Verification failed: ' . $e->getMessage());
-    }
+        $accountId = $services->getAcoreAccountIdByName($user->user_login);
+        $conn = $services->getAccountEm()->getConnection();
+        $conn->executeStatement('UPDATE account SET totp_secret = ? WHERE id = ?', [$secret, $accountId]);
+        delete_user_meta($user->ID, 'acore_mfa_pending_secret');
+        wp_send_json_success('MFA Enabled!');
+    } catch (Throwable $e) { wp_send_json_error($e->getMessage()); }
 });
 
 add_action('admin_head', function() {
-    echo '<style>
-        body.wp-admin { background: #002244 !important; color: white !important; }
-        #wpadminbar { background: #001122 !important; }
-        #wpadminbar .ab-item, #wpadminbar .ab-item a { color: white !important; }
-        #adminmenu, #adminmenu .wp-submenu { background-color: #002244 !important; color: white !important; }
-        #adminmenu .wp-core-ui .wp-submenu .wp-submenu-item a { color: white !important; }
-        .wp-core-ui .button-primary { background: #ffffff !important; color: #003366 !important; border: none !important; font-weight: 700 !important; }
-        .wrap h1 { color: white !important; }
-        .wp-core-ui .form-table th { color: rgba(255,255,255,0.7) !important; }
-        input[type=\"text\"], input[type=\"password\"], textarea { background: rgba(255,255,255,0.1) !important; color: white !important; border: 1px solid rgba(255,255,255,0.2) !important; }
-    </style>';
+    echo '<style>body.wp-admin { background: #002244 !important; color: white !important; } #wpadminbar { background: #001122 !important; } #adminmenu { background-color: #002244 !important; }</style>';
 });
 
 add_filter('show_admin_bar', '__return_false');
 
 add_filter('template_include', function($template) {
     $uri = $_SERVER['REQUEST_URI'] ?? '';
-    if (strpos($uri, '/my-account/') !== false || (function_exists('is_account_page') && is_account_page())) {
-        $custom_template = ACORE_THEME_DIR . '/page-profile.php';
-        if (file_exists($custom_template)) return $custom_template;
-    }
-    if (strpos($uri, '/password-reset/') !== false) {
-        $custom_template = ACORE_THEME_DIR . '/page-password-reset.php';
-        if (file_exists($custom_template)) return $custom_template;
-    }
-    if (strpos($uri, '/mfa-setup/') !== false) {
-        $custom_template = ACORE_THEME_DIR . '/page-mfa-setup.php';
-        if (file_exists($custom_template)) return $custom_template;
-    }
+    if (strpos($uri, '/my-account/') !== false || (function_exists('is_account_page') && is_account_page())) return ACORE_THEME_DIR . '/page-profile.php';
+    if (strpos($uri, '/password-reset/') !== false) return ACORE_THEME_DIR . '/page-password-reset.php';
+    if (strpos($uri, '/mfa-setup/') !== false) return ACORE_THEME_DIR . '/page-mfa-setup.php';
+    if (strpos($uri, '/login') !== false) return ACORE_THEME_DIR . '/page-login.php';
+    if (strpos($uri, '/register') !== false) return ACORE_THEME_DIR . '/page-register.php';
     return $template;
-});
+}, 999);

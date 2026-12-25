@@ -32,24 +32,46 @@ $user = wp_get_current_user();
             <h3>Account Status</h3>
             <div class="acore-profile-stat">
                 <span class="stat-label">Realm:</span>
-                <span class="stat-value">Omecron WotLK</span>
+                <span id="stat-realm" class="stat-value">Loading...</span>
             </div>
             <div class="acore-profile-stat">
-                <span class="stat-label">Membership:</span>
-                <span class="stat-value">Standard Player</span>
+                <span class="stat-label">Permission Level:</span>
+                <span id="stat-gmlevel" class="stat-value">Loading...</span>
             </div>
-            <?php if (function_exists('acore_theme_points_balance')) : ?>
             <div class="acore-profile-stat">
-                <span class="stat-label">Account Balance:</span>
-                <span class="stat-value">
-                    <?php echo esc_html(acore_theme_points_format(acore_theme_points_balance())); ?>
-                </span>
+                <span class="stat-label">MFA Security:</span>
+                <span id="stat-mfa" class="stat-value">Loading...</span>
             </div>
-            <?php endif; ?>
+            <div class="acore-profile-stat" style="flex-direction: column; align-items: flex-start; gap: 10px; margin-top: 15px; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 15px;">
+                <span class="stat-label">Account Email:</span>
+                <div style="display: flex; gap: 10px; width: 100%; align-items: center;">
+                    <span id="stat-email" class="stat-value" style="flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">Loading...</span>
+                    <button id="btn-edit-email" class="acore-profile-btn-small" style="padding: 2px 8px; font-size: 11px;">Change</button>
+                </div>
+                <div id="email-edit-box" style="display: none; width: 100%; gap: 10px; align-items: center;">
+                    <input type="email" id="input-new-email" style="flex: 1; padding: 5px; border-radius: 4px; border: 1px solid rgba(255,255,255,0.2); background: rgba(255,255,255,0.1); color: white;" placeholder="Enter new email">
+                    <button id="btn-save-email" class="acore-profile-btn-small" style="padding: 2px 8px; font-size: 11px;">Save</button>
+                </div>
+            </div>
         </div>
 
-        <!-- Character Management Card -->
-        <div class="acore-profile-card acore-profile-card-wide">
+        <!-- Security Card -->
+        <div class="acore-profile-card">
+            <h3>Security & Logs</h3>
+            <div class="acore-profile-actions">
+                <a href="<?php echo esc_url(home_url('/password-reset/')); ?>" class="acore-profile-btn">Reset Password</a>
+                <a href="<?php echo esc_url(home_url('/mfa-setup/')); ?>" class="acore-profile-btn">Setup MFA</a>
+            </div>
+            <div class="acore-conn-logs">
+                <h4>Recent Connections</h4>
+                <ul id="acore-conn-list">
+                    <li>Loading logs...</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Character Management Card - Full Width -->
+        <div class="acore-profile-card acore-profile-card-full">
             <h3>My Characters</h3>
             <div class="acore-char-list-container">
                 <table class="acore-char-table">
@@ -69,31 +91,6 @@ $user = wp_get_current_user();
             <div class="acore-char-footer">
                 <button id="btn-order-chars" class="acore-profile-btn-small">Save Display Order</button>
             </div>
-        </div>
-
-        <!-- Security Card -->
-        <div class="acore-profile-card">
-            <h3>Security & Logs</h3>
-            <div class="acore-profile-actions">
-                <a href="<?php echo esc_url(home_url('/password-reset/')); ?>" class="acore-profile-btn">Reset Password</a>
-                <a href="<?php echo esc_url(home_url('/mfa-setup/')); ?>" class="acore-profile-btn">Setup MFA</a>
-            </div>
-            <div class="acore-conn-logs">
-                <h4>Recent Connections</h4>
-                <ul id="acore-conn-list">
-                    <li>Loading logs...</li>
-                </ul>
-            </div>
-        </div>
-
-        <!-- Quick Links Card -->
-        <div class="acore-profile-card">
-            <h3>Quick Links</h3>
-            <ul class="acore-profile-links">
-                <li><a href="<?php echo esc_url(home_url('/store')); ?>">Visit Store</a></li>
-                <li><a href="<?php echo esc_url(home_url('/register')); ?>">Account Settings</a></li>
-                <li><a href="<?php echo esc_url(home_url('/')); ?>">Return Home</a></li>
-            </ul>
         </div>
     </div>
 </div>
@@ -146,8 +143,8 @@ $user = wp_get_current_user();
         border: 1px solid rgba(255,255,255,0.1);
         transition: transform 0.2s ease;
     }
-    .acore-profile-card.acore-profile-card-wide {
-        grid-column: span 2;
+    .acore-profile-card.acore-profile-card-full {
+        grid-column: 1 / -1;
     }
     .acore-profile-card:hover {
         transform: translateY(-5px);
@@ -208,7 +205,7 @@ $user = wp_get_current_user();
         cursor: pointer;
         padding: 5px;
         border-radius: 4px;
-        transition: all 0.2s;
+        transition: all 0.2s ease;
         font-size: 18px;
         display: flex;
         align-items: center;
@@ -285,41 +282,19 @@ $user = wp_get_current_user();
         display: flex;
         justify-content: space-between;
     }
-    .acore-profile-links {
-        list-style: none !important;
-        padding: 0 !important;
-        margin: 0 !important;
-    }
-    .acore-profile-links li {
-        margin-bottom: 10px !important;
-    }
-    .acore-profile-links a {
-        color: rgba(255,255,255,0.8) !important;
-        text-decoration: none !important;
-        font-weight: 600 !important;
-        display: block !important;
-        padding: 10px;
-        background: rgba(255,255,255,0.05);
-        border-radius: 8px;
-        transition: all 0.2s ease !important;
-    }
-    .acore-profile-links a:hover {
-        background: rgba(255,255,255,0.15) !important;
-        padding-left: 15px !important;
-        color: white !important;
-    }
 </style>
 
 <script>
 (function() {
     document.addEventListener('DOMContentLoaded', function() {
         const ajaxUrl = '<?php echo admin_url('admin-ajax.php'); ?>';
+        const nonce = '<?php echo wp_create_nonce('acore-tool-nonce'); ?>';
         
         async function apiCall(action, extraParams = {}) {
             try {
                 const params = new URLSearchParams({
                     action: action,
-                    nonce: '<?php echo wp_create_nonce('acore-tool-nonce'); ?>',
+                    nonce: nonce,
                     ...extraParams
                 });
                 const response = await fetch(ajaxUrl, {
@@ -334,19 +309,35 @@ $user = wp_get_current_user();
             }
         }
         
-        // 1. Load Characters
+        async function loadAccountStatus() {
+            try {
+                const data = await apiCall('acore_get_account_details');
+                if (data.success) {
+                    document.getElementById('stat-realm').innerText = data.data.realm;
+                    document.getElementById('stat-mfa').innerText = data.data.mfa_enabled ? '✅ Enabled' : '❌ Disabled';
+                    document.getElementById('stat-email').innerText = data.data.email;
+                    document.getElementById('stat-gmlevel').innerText = 'Level ' + data.data.gmlevel;
+                }
+            } catch (e) {
+                console.error('Error loading account status');
+            }
+        }
+        loadAccountStatus();
+        
         async function loadCharacters() {
             const list = document.getElementById('acore-char-list');
             try {
-                const data = await apiCall('acore_get_characters', { nonce: '<?php echo wp_create_nonce('acore-char-nonce'); ?>' });
+                const data = await apiCall('acore_get_characters');
                 if (data.success && data.data.length > 0) {
                     list.innerHTML = data.data.map(char => `
-                        <tr>
+                        <tr data-guid="${char.id}">
                             <td><div class="char-cell-info"><img src="${char.icon}" class="char-icon" onerror="this.src='https://cdn-icons-png.flaticon.com/512/1033/1033915.png'"> ${char.name}</div></td>
                             <td>${char.level}</td>
                             <td><div class="char-cell-info"><img src="${char.class_icon}" class="char-icon" onerror="this.src='https://cdn-icons-png.flaticon.com/512/1033/1033915.png'"> ${char.class}</div></td>
                             <td>
                                 <div class="char-actions">
+                                    <button class="acore-tool-btn" title="Move Up" onclick="moveRow(this, -1)">↑</button>
+                                    <button class="acore-tool-btn" title="Move Down" onclick="moveRow(this, 1)">↓</button>
                                     <button class="acore-tool-btn" title="Unstuck" onclick="handleTool('unstick', ${char.id})">❄️</button>
                                     <button class="acore-tool-btn" title="Return Mail" onclick="handleTool('mail', ${char.id})">✉️</button>
                                     <button class="acore-tool-btn" title="Hearthstone" onclick="handleTool('hearth', ${char.id})">🏠</button>
@@ -362,11 +353,10 @@ $user = wp_get_current_user();
         }
         loadCharacters();
         
-        // 2. Load Connections
         async function loadConnections() {
             const list = document.getElementById('acore-conn-list');
             try {
-                const data = await apiCall('acore_get_connections', { nonce: '<?php echo wp_create_nonce('acore-conn-nonce'); ?>' });
+                const data = await apiCall('acore_get_connections');
                 if (data.success && data.data.length > 0) {
                     list.innerHTML = data.data.map(conn => `<li><span>${conn.ip}</span><span>${conn.date}</span></li>`).join('');
                 } else {
@@ -377,14 +367,60 @@ $user = wp_get_current_user();
             }
         }
         loadConnections();
+
+        document.getElementById('btn-order-chars').addEventListener('click', async () => {
+            const rows = document.querySelectorAll('#acore-char-list tr');
+            const order = Array.from(rows).map(row => row.getAttribute('data-guid')).join(',');
+            if (!order) return;
+            try {
+                const data = await apiCall('acore_save_char_order', { order: order });
+                alert(data.success ? data.data : 'Error: ' + data.data);
+            } catch (e) {
+                alert('Connection failed.');
+            }
+        });
+
+        document.getElementById('btn-edit-email').addEventListener('click', () => {
+            document.getElementById('stat-email').style.display = 'none';
+            document.getElementById('btn-edit-email').style.display = 'none';
+            document.getElementById('email-edit-box').style.display = 'flex';
+        });
+
+        document.getElementById('btn-save-email').addEventListener('click', async () => {
+            const newEmail = document.getElementById('input-new-email').value;
+            try {
+                const data = await apiCall('acore_update_email', { email: newEmail });
+                if (data.success) {
+                    document.getElementById('stat-email').innerText = newEmail;
+                    document.getElementById('stat-email').style.display = 'block';
+                    document.getElementById('btn-edit-email').style.display = 'block';
+                    document.getElementById('email-edit-box').style.display = 'none';
+                    alert(data.data);
+                } else {
+                    alert('Error: ' + data.data);
+                }
+            } catch (e) {
+                alert('Connection failed.');
+            }
+        });
     });
 })();
+
+function moveRow(btn, direction) {
+    const row = btn.closest('tr');
+    const list = row.parentNode;
+    if (direction === -1 && row.previousElementSibling) {
+        list.insertBefore(row, row.previousElementSibling);
+    } else if (direction === 1 && row.nextElementSibling) {
+        list.insertBefore(row, row.nextElementSibling.nextElementSibling);
+    }
+}
 
 async function handleTool(tool, charId) {
     const ajaxUrl = '<?php echo admin_url('admin-ajax.php'); ?>';
     try {
         const response = await fetch(ajaxUrl, {
-            method: 'POST
+            method: 'POST',
             headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
             body: new URLSearchParams({
                 action: 'acore_char_tool_' + tool,
@@ -399,5 +435,3 @@ async function handleTool(tool, charId) {
     }
 }
 </script>
-
-<?php get_footer(); ?>
