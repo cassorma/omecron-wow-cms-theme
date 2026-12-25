@@ -118,14 +118,33 @@ defined('ABSPATH') || exit;
             margin-left: 4px;
         }
     
-        @media (max-width: 768px) {
+                @media (max-width: 768px) {
             .acore-header-inner {
-                flex-direction: column;
-                justify-content: center;
-                gap: 10px;
-                height: auto;
-                padding: 15px 20px;
+                flex-direction: row;
+                justify-content: space-between;
+                align-items: center;
+                height: 70px;
+                padding: 0 15px;
             }
+            .acore-branding .acore-site-title {
+                font-size: 18px;
+                text-align: left;
+            }
+            .acore-account {
+                justify-content: flex-end;
+                gap: 8px;
+                width: auto;
+            }
+            .acore-account-btn {
+                padding: 5px 10px;
+                font-size: 11px;
+                flex: none;
+                text-align: center;
+            }
+            .acore-nav {
+                display: none;
+            }
+        }
             .acore-branding .acore-site-title {
                 font-size: 20px;
                 text-align: center;
