@@ -30,6 +30,13 @@ The theme replaces the default WooCommerce dashboard with a specialized Game Pro
 - **MFA Integration**: Built-in support for TOTP (Google Authenticator) setup and verification.
 - **SOAP Synchronization**: All password and email changes are synchronized in real-time between WordPress and the AzerothCore `acore_auth` database.
 
+
+## 🗺️ Roadmap
+
+### Next Feature: Self-Service Password Reset
+- Implementing a secure, automated password recovery process utilizing email tokens and SOAP synchronization to allow users to reset their passwords independently.
+
+
 ## ⚙️ Installation & Setup
 
 ### Prerequisites
