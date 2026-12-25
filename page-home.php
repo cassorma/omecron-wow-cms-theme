@@ -10,17 +10,18 @@ get_header();
     /* Global Home Wrapper */
     .omecron-home { 
         font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; 
-        color: white; 
+        color: #333; 
         line-height: 1.6; 
-        background: radial-gradient(circle at center, #004488 0%, #002244 100%) !important;
-        min-height: 100vh;
+        background: #ffffff;
     }
 
-    /* Hero Section */
+    /* Hero Section - Keep Professional Navy Gradient */
     .oh-hero { 
         position: relative; 
+        background: radial-gradient(circle at center, #004488 0%, #002244 100%); 
         padding: 140px 20px 100px; 
         text-align: center; 
+        color: white;
     }
     .oh-hero h1 { 
         font-size: clamp(36px, 6vw, 64px); 
@@ -56,11 +57,12 @@ get_header();
         background: #f0f0f0;
     }
 
-    /* Content Sections */
+    /* Content Section - Return to Light Professional Background */
     .oh-section { 
         padding: 80px 20px; 
         max-width: 1200px; 
         margin: 0 auto; 
+        background: #ffffff;
     }
     .oh-section-title { 
         text-align: center; 
@@ -68,7 +70,7 @@ get_header();
     }
     .oh-section-title h2 { 
         font-size: 42px; 
-        color: white; 
+        color: #003366; 
         margin-bottom: 15px; 
         position: relative; 
         display: inline-block; 
@@ -81,30 +83,29 @@ get_header();
         left: 25%; 
         width: 50%; 
         height: 3px; 
-        background: rgba(255, 255, 255, 0.5); 
+        background: #004488; 
     }
 
-    /* Glassmorphic Grid */
+    /* Refined Cards for Light Background */
     .oh-grid { 
         display: grid; 
         grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); 
         gap: 30px; 
     }
     .oh-card { 
-        background: rgba(0, 0, 0, 0.4) !important; 
-        backdrop-filter: blur(12px);
-        -webkit-backdrop-filter: blur(12px);
+        background: #f8f9fa !important; 
         padding: 40px; 
         border-radius: 20px; 
-        border: 1px solid rgba(255, 255, 255, 0.1) !important; 
+        border: 1px solid #eee !important; 
         text-align: center; 
         transition: all 0.3s ease;
-        color: white !important;
+        color: #333 !important;
     }
     .oh-card:hover { 
-        border-color: rgba(255, 255, 255, 0.3) !important; 
+        border-color: #004488 !important; 
         transform: translateY(-5px);
-        background: rgba(0, 0, 0, 0.5) !important;
+        background: #ffffff !important;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.05);
     }
     .oh-card .oh-icon { 
         font-size: 54px; 
@@ -113,22 +114,18 @@ get_header();
     }
     .oh-card h3 { 
         font-size: 26px !important; 
-        color: white !important; 
+        color: #003366 !important; 
         margin-bottom: 15px !important; 
         font-weight: 800 !important; 
     }
     .oh-card p { 
-        color: rgba(255, 255, 255, 0.8) !important; 
+        color: #666 !important; 
         font-size: 16px !important; 
     }
 
-    /* Bottom Banner */
+    /* Bottom Banner - Keep Professional Navy Gradient */
     .oh-banner { 
-        background: rgba(0, 0, 0, 0.3) !important; 
-        backdrop-filter: blur(10px);
-        -webkit-backdrop-filter: blur(10px);
-        border-top: 1px solid rgba(255, 255, 255, 0.1);
-        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        background: radial-gradient(circle at center, #004488 0%, #002244 100%); 
         color: white; 
         padding: 80px 20px; 
         text-align: center; 
@@ -138,11 +135,13 @@ get_header();
         font-size: 36px; 
         margin-bottom: 20px; 
         font-weight: 800;
+        color: white;
     }
     .oh-banner p {
         font-size: 20px;
         margin-bottom: 35px; 
         opacity: 0.9; 
+        color: white;
     }
     .oh-banner .btn-secondary { 
         display: inline-block; 
