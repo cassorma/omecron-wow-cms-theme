@@ -13,9 +13,8 @@ get_header();
 <div class="acore-center-wrapper">
     <div class="acore-profile-card login-card">
         
-                <div class="login-logo-area">
-            <img src="<?php echo get_stylesheet_directory_uri(); ?>/assets/images/azerothcore-logo.png" alt="Omecron Technology" class="login-logo">
-        </div>
+                
+                
                 <div class="login-logo-area">
             <img src="<?php echo get_stylesheet_directory_uri(); ?>/assets/images/azerothcore-logo.png" alt="Omecron Technology" class="login-logo">
         </div>
@@ -25,11 +24,11 @@ get_header();
             <span class="acore-sub-hint" style="font-size: 12px; opacity: 0.6;">(Google Authenticator, Aegis, Authy, etc.)</span>
         </p>
         
-        <div id="mfa-step-1" class="login-form" class="login-form">
+        <div id="mfa-step-1" class="mfa-step-container" class="mfa-step-container">
             <button id="btn-gen-secret" class="acore-profile-btn">Generate Setup Key</button>
         </div>
 
-        <div id="mfa-step-2" class="login-form" style="display: none;" class="login-form">
+        <div id="mfa-step-2" class="mfa-step-container" style="display: none;" class="mfa-step-container">
             <div class="mfa-qr-wrapper" style="background: white; padding: 10px; display: inline-block; border-radius: 12px; margin-bottom: 15px; box-shadow: 0 0 20px rgba(0,0,0,0.3); text-align: center;">
                 <img id="mfa-qr-code" src="" alt="QR Code" style="display: block; margin: 0 auto; max-width: 140px;">
             </div>
