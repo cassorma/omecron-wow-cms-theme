@@ -117,6 +117,35 @@ defined('ABSPATH') || exit;
             border-radius: 10px;
             margin-left: 4px;
         }
+    
+        @media (max-width: 768px) {
+            .acore-header-inner {
+                flex-direction: column;
+                justify-content: center;
+                gap: 10px;
+                height: auto;
+                padding: 15px 20px;
+            }
+            .acore-branding .acore-site-title {
+                font-size: 20px;
+                text-align: center;
+            }
+            .acore-account {
+                justify-content: center;
+                gap: 10px;
+                width: 100%;
+            }
+            .acore-account-btn {
+                padding: 6px 12px;
+                font-size: 12px;
+                flex: 1;
+                text-align: center;
+            }
+            .acore-nav {
+                display: none; /* Hide empty nav on mobile to save space */
+            }
+        }
+
     </style>
 
     <script>
