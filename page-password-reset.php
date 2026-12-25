@@ -6,7 +6,6 @@
 defined('ABSPATH') || exit;
 get_header();
 ?>
-<link rel="stylesheet" href="<?php echo get_stylesheet_directory_uri(); ?>/assets/css/login.css?v=1.3">
 
 <div class="acore-center-wrapper">
     <div class="acore-profile-card login-card">
