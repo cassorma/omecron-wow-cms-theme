@@ -154,7 +154,7 @@ $avatar_url = $custom_avatar ? $custom_avatar : get_avatar_url($user->ID);
         border: 1px solid rgba(255,255,255,0.1);
         transition: transform 0.2s ease;
     }
-    .acore-profile-card.acore-profile-card-full { width: 100% !important; 
+    .acore-profile-card.acore-profile-card-full { width: 100% !important; max-width: none !important; 
         grid-column: 1 / -1;
     }
     .acore-profile-card:hover {
