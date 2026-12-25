@@ -12,7 +12,7 @@ get_header();
         font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; 
         color: white; 
         line-height: 1.6; 
-        background: #001a33 !important; /* Deep base navy */
+        
         min-height: 100vh;
         padding: 60px 20px;
     }
