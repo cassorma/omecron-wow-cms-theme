@@ -378,7 +378,7 @@ $avatar_url = $custom_avatar ? $custom_avatar : get_avatar_url($user->ID);
                 if (data.success && data.data.length > 0) {
                     list.innerHTML = data.data.map(char => `
                         <tr data-guid="${char.id}">
-                            <td><div class="char-cell-info"><img src="${char.icon}" class="char-icon" onerror="this.src='https://cdn-icons-png.flaticon.com/512/1033/1033915.png'"> ${char.name}</div></td>
+                            <td><div class="char-cell-info"><img src="${char.race_icon}" class="char-icon" onerror="this.src='https://cdn-icons-png.flaticon.com/512/1033/1033915.png'"> ${char.name}</div></td>
                             <td>${char.level}</td>
                             <td><div class="char-cell-info"><img src="${char.class_icon}" class="char-icon" onerror="this.src='https://cdn-icons-png.flaticon.com/512/1033/1033915.png'"> ${char.class}</div></td>
                             <td>
