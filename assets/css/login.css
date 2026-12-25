@@ -1,32 +1,41 @@
-body.login {
-    background: radial-gradient(circle at center, #004488 0%, #002244 100%) !important;
+body.login, 
+body.acore-auth {
+    background: #001a33 !important;
     display: flex;
     align-items: center;
     justify-content: center;
+    min-height: 100vh;
 }
 #login {
     padding: 0 !important;
     margin: 0 !important;
 }
-.login form {
-    background: rgba(0, 0, 0, 0.4) !important;
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
+/* Target both the login form and the registration/auth cards */
+.login form, 
+.acore-auth-card {
+    background: radial-gradient(circle at center, #004488 0%, #002244 100%) !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
     border: 1px solid rgba(255, 255, 255, 0.1) !important;
-    border-radius: 15px !important;
-    box-shadow: 0 10px 25px rgba(0,0,0,0.5) !important;
+    border-radius: 24px !important;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.5) !important;
+    color: white !important;
+    padding: 40px !important;
+}
+.login label, 
+.acore-auth-field label {
     color: white !important;
 }
-.login label {
-    color: white !important;
-}
-.login input[type="text"], .login input[type="password"] {
+.login input[type="text"], 
+.login input[type="password"],
+.acore-auth-field input {
     background: rgba(255, 255, 255, 0.1) !important;
     border: 1px solid rgba(255, 255, 255, 0.2) !important;
     color: white !important;
     border-radius: 6px !important;
 }
-.login input[type="submit"] {
+.login input[type="submit"], 
+.acore-btn-primary {
     background: #ffffff !important;
     color: #003366 !important;
     border: none !important;
@@ -35,15 +44,18 @@ body.login {
     border-radius: 6px !important;
     box-shadow: 0 2px 4px rgba(0,0,0,0.2) !important;
     transition: all 0.2s ease !important;
+    cursor: pointer;
 }
-.login input[type="submit"]:hover {
+.login input[type="submit"]:hover, 
+.acore-btn-primary:hover {
     background: #f0f0f0 !important;
     transform: translateY(-1px);
 }
-.login #nav a, .login #backtoblog a {
+.login #nav a, .login #backtoblog a, .acore-auth-footer a {
     color: rgba(255,255,255,0.7) !important;
+    text-decoration: none;
 }
-.login #nav a:hover, .login #backtoblog a:hover {
+.login #nav a:hover, .login #backtoblog a:hover, .acore-auth-footer a:hover {
     color: white !important;
 }
 .login #nav ul li a:after {
