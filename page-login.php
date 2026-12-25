@@ -28,13 +28,13 @@ get_header();
             </div>
             
             <button type="submit" class="acore-profile-btn">Log In</button>
+
+            <p class="acore-page-footer-text">
+                Don't have an account? <a href="<?php echo home_url('/register'); ?>" class="mfa-back-link">Register here</a>
+            </p>
         </form>
         
-        <div id="login-msg" class="acore-status-msg"></div>
-        
-        <div class="acore-page-footer">
-            <a href="<?php echo home_url('/register'); ?>" class="mfa-back-link">Don't have an account? Register here</a>
-        </div>
+        <div id="login-msg" class="acore-status-msg" style="margin-top: 15px; font-weight: 600; min-height: 24px; font-size: 14px; text-align: center;"></div>
     </div>
 </div>
 

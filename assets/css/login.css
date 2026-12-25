@@ -1,31 +1,18 @@
-body.login, 
-body.acore-auth,
-body {
-    background: #001a33 !important;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    min-height: 100vh;
-    margin: 0;
-}
+/* Auth Page Specific Styles */
 
-/* Centering Wrapper - This was missing and caused the layout to break */
+/* Centering the card inside the theme's .acore-main */
 .acore-center-wrapper {
     display: flex;
     justify-content: center;
     align-items: center;
-    min-height: 80vh;
-    padding: 20px;
+    min-height: 60vh;
     width: 100%;
+    padding: 20px 0;
 }
 
-#login {
-    padding: 0 !important;
-    margin: 0 !important;
-}
-
-/* Target both the login form and the registration/auth cards */
+/* The Theme Element: Radial Gradient Panel */
 .login-card, 
+.registration-card,
 .acore-profile-card,
 .acore-auth-card {
     background: radial-gradient(circle at center, #004488 0%, #002244 100%) !important;
@@ -35,10 +22,22 @@ body {
     border-radius: 24px !important;
     box-shadow: 0 20px 50px rgba(0,0,0,0.5) !important;
     color: white !important;
-    padding: 40px !important;
-    max-width: 450px;
+    padding: 30px !important;
+    max-width: 400px;
     width: 100%;
     text-align: center;
+    margin: 0 auto;
+}
+
+/* Logo Scaling */
+.login-logo-area {
+    margin-bottom: 25px;
+}
+.login-logo {
+    max-width: 180px;
+    height: auto;
+    display: block;
+    margin: 0 auto;
 }
 
 .login label, 
@@ -100,4 +99,11 @@ body {
 }
 .login #nav ul li a:after {
     display: none !important;
+}
+
+.acore-page-footer-text {
+    margin-top: 20px;
+    font-size: 14px;
+    color: rgba(255,255,255,0.8);
+    text-align: center;
 }

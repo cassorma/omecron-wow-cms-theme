@@ -24,7 +24,7 @@ add_action('after_setup_theme', function () {
 });
 
 function acore_theme_asset_version($path) {
-    $mtime = @filemtime(ACORE_THEME_DIR . $path);
+    $mtime = @filemtime(ACORE_THEME_DIR . '/' . ltrim($path, '/'));
     return $mtime ? (string) $mtime : ACORE_THEME_VERSION;
 }
 
@@ -36,11 +36,11 @@ add_filter('woocommerce_placeholder_img', function ($html, $size = 'woocommerce_
     $width  = !empty($dimensions['width']) ? (int) $dimensions['width'] : '';
     $height = !empty($dimensions['height']) ? (int) $dimensions['height'] : '';
     return sprintf(
-        '<img src=\"%s\" alt=\"%s\" class=\"woocommerce-placeholder wp-post-image acore-placeholder-logo\"%s%s loading=\"lazy\" decoding=\"async\" />',
+        '<img src="%s" alt="%s" class="woocommerce-placeholder wp-post-image acore-placeholder-logo"%s%s loading="lazy" decoding="async" />',
         esc_url(ACORE_THEME_URI . '/assets/images/azerothcore-logo.png'),
         esc_attr__('AzerothCore', 'acore-development'),
-        $width ? ' width=\"' . $width . '\"' : '',
-        $height ? ' height=\"' . $height . '\"' : '',
+        $width ? ' width="' . $width . '"' : '',
+        $height ? ' height="' . $height . '"' : '',
     );
 }, 10, 3);
 
@@ -56,12 +56,10 @@ require ACORE_THEME_DIR . "/inc/dev/points.php";
 require ACORE_THEME_DIR . "/inc/dev/setup.php";
 require ACORE_THEME_DIR . "/inc/dev/info.php";
 
-// Enqueue login CSS for the standard WP login page
 add_action('login_enqueue_scripts', function() {
     wp_enqueue_style('acore-login-css', ACORE_THEME_URI . '/assets/css/login.css', [], acore_theme_asset_version('assets/css/login.css'));
 });
 
-// Enqueue login CSS for our custom login and registration pages
 add_action('wp_enqueue_scripts', function() {
     $uri = $_SERVER['REQUEST_URI'] ?? '';
     if (strpos($uri, '/login') !== false || strpos($uri, '/register') !== false) {
@@ -77,7 +75,6 @@ add_action('admin_init', function() {
     }
 });
 
-// CUSTOM LOGIN HANDLER
 $custom_login_handler = function() {
     if (!isset($_POST['nonce']) || !wp_verify_nonce($_POST['nonce'], 'acore-tool-nonce')) {
         wp_send_json_error('Invalid security token.');
@@ -98,7 +95,6 @@ $custom_login_handler = function() {
 add_action('wp_ajax_acore_custom_login', $custom_login_handler);
 add_action('wp_ajax_nopriv_acore_custom_login', $custom_login_handler);
 
-// CUSTOM REGISTRATION HANDLER
 $custom_register_handler = function() {
     if (!isset($_POST['nonce']) || !wp_verify_nonce($_POST['nonce'], 'acore-tool-nonce')) {
         wp_send_json_error('Invalid security token.');
@@ -136,7 +132,6 @@ $custom_register_handler = function() {
 add_action('wp_ajax_acore_custom_register', $custom_register_handler);
 add_action('wp_ajax_nopriv_acore_custom_register', $custom_register_handler);
 
-// REDIRECT WP-LOGIN TO CUSTOM LOGIN
 add_action('init', function() {
     global $pagenow;
     if ($pagenow === 'wp-login.php') {
@@ -291,7 +286,7 @@ add_action('wp_ajax_acore_mfa_gen_secret', function() {
     $user = wp_get_current_user();
     $secret = substr(str_shuffle('ABCDEFGHIJKLMNOPQRSTUVWXYZ234567'), 0, 16);
     update_user_meta($user->ID, 'acore_mfa_pending_secret', $secret);
-    $qr_url = \"https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=\" . urlencode(\"otpauth://totp/OmecronTechnology:\" . $user->user_login . \"?secret=\" . $secret . \"&issuer=OmecronTechnology\");
+    $qr_url = "https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=" . urlencode("otpauth://totp/OmecronTechnology:" . $user->user_login . "?secret=" . $secret . "&issuer=OmecronTechnology");
     wp_send_json_success(['secret' => $secret, 'qr_url' => $qr_url]);
 });
 
