@@ -6,12 +6,13 @@
 defined('ABSPATH') || exit;
 get_header();
 ?>
+<link rel="stylesheet" href="<?php echo get_stylesheet_directory_uri(); ?>/assets/css/login.css?v=1.1">
+<link rel="stylesheet" href="<?php echo get_stylesheet_directory_uri(); ?>/assets/css/login.css?v=1.1">
+?>
 
 <div class="acore-center-wrapper">
-    <div class="acore-profile-card login-card">
-        <div class="login-logo-area">
-            <img src="<?php echo get_stylesheet_directory_uri(); ?>/assets/images/azerothcore-logo.png" alt="Omecron Technology" class="login-logo">
-        </div>
+    <div class="acore-profile-card registration-card">
+        
         <h3 class="acore-page-title">Two-Factor Authentication</h3>
         <p class="acore-page-subtitle">
             Secure your account by linking it to an authenticator app <br>
