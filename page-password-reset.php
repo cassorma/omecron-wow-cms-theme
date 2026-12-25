@@ -8,11 +8,14 @@ get_header();
 ?>
 
 <div class="acore-center-wrapper">
-    <div class="acore-profile-card pw-card">
-        <h3 class="acore-page-title">Change Account Password</h3>
+    <div class="acore-profile-card registration-card">
+                <div class="login-logo-area">
+            <img src="<?php echo get_stylesheet_directory_uri(); ?>/assets/images/azerothcore-logo.png" alt="Omecron Technology" class="login-logo">
+        </div>
+<h3 class="acore-page-title">Change Account Password</h3>
         <p class="acore-page-subtitle">Ensure your account remains secure by updating your password.</p>
         
-        <form id="acore-reset-form" class="pw-form">
+        <form id="acore-reset-form" class="login-form">
             <div class="form-group">
                 <label>Current Password</label>
                 <input type="password" id="old_pass" required>
@@ -48,16 +51,7 @@ get_header();
         color: white;
         font-family: 'Segoe UI', Roboto, Arial, sans-serif;
     }
-    .pw-card {
-        background: rgba(0, 0, 0, 0.4);
-        backdrop-filter: blur(12px);
-        padding: 20px;
-        border-radius: 20px;
-        border: 1px solid rgba(255,255,255,0.1);
-        max-width: 450px;
-        width: 100%;
-        text-align: center;
-    }
+    
     .acore-page-title {
         margin: 0 0 10px 0;
         font-size: 22px;
