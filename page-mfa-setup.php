@@ -41,7 +41,8 @@ get_header();
         <p class="acore-page-footer-text">
             <a href="<?php echo esc_url( home_url('/my-account/') ); ?>" class="mfa-back-link">&larr; Back to Profile</a>
         </p>
-        <script>
+        <div id="status-msg" class="acore-status-msg" style="margin-top: 15px; font-weight: 600; min-height: 24px; font-size: 14px; text-align: center;"></div>
+<script>
         (function() {
             const ajaxUrl = '<?php echo admin_url('admin-ajax.php'); ?>';
             const nonce = '<?php echo wp_create_nonce('acore-tool-nonce'); ?>';
@@ -75,7 +76,7 @@ get_header();
         })();
         </script>
         
-        <div id="status-msg" class="acore-status-msg" style="margin-top: 15px; font-weight: 600; min-height: 24px; font-size: 14px; text-align: center;"></div>
+        
     </div>
 </div>
 
