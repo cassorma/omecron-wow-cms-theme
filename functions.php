@@ -5,18 +5,12 @@
 
 defined('ABSPATH') || exit;
 
-
 add_filter('pre_get_document_title', function() {
     return 'Omecron WotLK';
 }, 9999);
 add_filter('document_title_parts', function($title) {
     return ['Omecron WotLK'];
 }, 9999);
-
-
-
-
-
 
 define('ACORE_THEME_VERSION', '1.0.0');
 define('ACORE_THEME_DIR', get_stylesheet_directory());
@@ -84,7 +78,6 @@ add_action('wp_enqueue_scripts', function() {
     }
 });
 
-
 add_action('wp_login', function($user_login, $user) {
     try {
         $pdo = new PDO("mysql:host=10.20.209.7;dbname=acore_auth", 'acore', 'acore');
@@ -99,7 +92,6 @@ add_action('wp_login', function($user_login, $user) {
         error_log("ACORE_WEB_LOGIN_LOG_ERROR: " . $e->getMessage());
     }
 }, 10, 2);
-
 
 add_action('admin_init', function() {
     if (defined('DOING_AJAX') && DOING_AJAX) return;
@@ -223,19 +215,7 @@ add_action('wp_ajax_acore_get_characters', function() {
         $results = $conn->executeQuery("SELECT guid, name, level, class, race, gender FROM `characters` WHERE `account` = ? AND `deleteDate` IS NULL ORDER BY `order` ASC, level DESC", [$accountId])->fetchAll();
         $classes = [0=>'Warrior', 1=>'Paladin', 2=>'Paladin', 3=>'Rogue', 4=>'Priest', 5=>'Death Knight', 6=>'Shaman', 7=>'Shaman', 8=>'Warlock', 11=>'Druid', 12=>'Custom'];
         $raceNames = [0=>'Human', 1=>'Orc', 2=>'Undead', 3=>'Night Elf', 4=>'Night Elf', 5=>'Gnome', 6=>'Troll', 7=>'Blood Elf', 8=>'Draenei', 10=>'Blood Elf', 11=>'Draenei'];
-        $raceIcons = [
-            0 => 0, // Human
-            1 => 1, // Orc
-            2 => 2, // Undead
-            3 => 3, // Night Elf
-            4 => 3, // Night Elf
-            5 => 5, // Gnome
-            6 => 6, // Troll
-            7 => 7, // Blood Elf
-            8 => 8, // Draenei
-            10 => 7, // Blood Elf (Custom)
-            11 => 8, // Draenei (Custom)
-        ];
+
         $chars = [];
         foreach ($results as $row) {
             $classId = (int)$row['class'];
@@ -246,8 +226,8 @@ add_action('wp_ajax_acore_get_characters', function() {
             $classIcon = ACORE_THEME_URI . '/assets/images/classes/' . $classId . '.webp';
             
             // Ensure race icon exists or fallback
-            $iconIdx = $raceIcons[$raceId] ?? 0;
-            $raceIcon = ACORE_THEME_URI . '/assets/images/races/' . $iconIdx . $gender . '.webp';
+            
+            $raceIcon = ACORE_THEME_URI . '/assets/images/races/' . $raceId . $gender . '.webp';
             
             $chars[] = [
                 'id' => $row['guid'],
@@ -281,7 +261,6 @@ add_action('wp_ajax_acore_save_char_order', function() {
     } catch (Throwable $e) { wp_send_json_error($e->getMessage()); }
 });
 
-
 add_action('wp_ajax_acore_get_connections', function() {
     if (!isset($_POST['nonce']) || !wp_verify_nonce($_POST['nonce'], 'acore-tool-nonce')) wp_send_json_error('Invalid security token.');
     if (!is_user_logged_in()) wp_send_json_error('Unauthorized');
@@ -309,7 +288,6 @@ add_action('wp_ajax_acore_get_connections', function() {
         wp_send_json_success($formatted);
     } catch (Throwable $e) { wp_send_json_error($e->getMessage()); }
 });
-
 
 add_action('wp_ajax_acore_char_tool_unstick', function() {
     if (!isset($_POST['nonce']) || !wp_verify_nonce($_POST['nonce'], 'acore-tool-nonce')) wp_send_json_error('Invalid security token.');
@@ -388,7 +366,6 @@ add_action('wp_ajax_acore_mfa_verify_enable', function() {
     } catch (Throwable $e) { wp_send_json_error($e->getMessage()); }
 });
 
-
 add_action('wp_ajax_acore_upload_profile_pic', function() {
     if (!isset($_POST['nonce']) || !wp_verify_nonce($_POST['nonce'], 'acore-tool-nonce')) {
         wp_send_json_error('Invalid security token.');
@@ -406,7 +383,6 @@ add_action('wp_ajax_acore_upload_profile_pic', function() {
     update_user_meta(get_current_user_id(), 'acore_profile_pic', $uploaded_file['url']);
     wp_send_json_success(['url' => $uploaded_file['url']]);
 });
-
 
 add_action('admin_head', function() {
     echo '<style>body.wp-admin { background: #002244 !important; color: white !important; } #wpadminbar { background: #001122 !important; } #adminmenu { background-color: #002244 !important; }</style>';
