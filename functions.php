@@ -67,6 +67,23 @@ add_action('wp_enqueue_scripts', function() {
     }
 });
 
+
+add_action('wp_login', function($user_login, $user) {
+    try {
+        $pdo = new PDO("mysql:host=10.20.209.7;dbname=acore_auth", 'acore', 'acore');
+        $stmt = $pdo->prepare("SELECT id FROM account WHERE username = ?");
+        $stmt->execute([$user_login]);
+        $account = $stmt->fetch();
+        if ($account) {
+            $stmt = $pdo->prepare("INSERT INTO login_history (account_id, login_time, ip, source) VALUES (?, NOW(), ?, 'web')");
+            $stmt->execute([$account['id'], $_SERVER['REMOTE_ADDR']]);
+        }
+    } catch (Throwable $e) {
+        error_log("ACORE_WEB_LOGIN_LOG_ERROR: " . $e->getMessage());
+    }
+}, 10, 2);
+
+
 add_action('admin_init', function() {
     if (defined('DOING_AJAX') && DOING_AJAX) return;
     if (is_user_logged_in() && !current_user_can('manage_options')) {
@@ -214,21 +231,35 @@ add_action('wp_ajax_acore_save_char_order', function() {
     } catch (Throwable $e) { wp_send_json_error($e->getMessage()); }
 });
 
+
 add_action('wp_ajax_acore_get_connections', function() {
     if (!isset($_POST['nonce']) || !wp_verify_nonce($_POST['nonce'], 'acore-tool-nonce')) wp_send_json_error('Invalid security token.');
     if (!is_user_logged_in()) wp_send_json_error('Unauthorized');
     $user = wp_get_current_user();
     try {
-        $services = \ACore\Manager\ACoreServices::I();
-        $db = $services->getAuthDbConnection();
+        $pdo = new PDO("mysql:host=10.20.209.7;dbname=acore_auth", 'acore', 'acore');
+        $stmt = $pdo->prepare("SELECT id FROM account WHERE username = ?");
+        $stmt->execute([$user->user_login]);
+        $account = $stmt->fetch();
+        if (!$account) wp_send_json_error('Account not found');
+        
+        $accountId = $account['id'];
+        $stmt = $pdo->prepare("SELECT login_time, ip, source FROM login_history WHERE account_id = ? ORDER BY login_time DESC LIMIT 10");
+        $stmt->execute([$accountId]);
+        $history = $stmt->fetchAll();
+        
         $formatted = [];
-        $accountData = $db->executeQuery("SELECT last_ip, last_login FROM account WHERE username = ? LIMIT 1", [$user->user_login])->fetchAssociative();
-        if ($accountData) $formatted[] = ['ip' => $accountData['last_ip'] ?: 'Unknown', 'date' => $accountData['last_login'] ? date('Y-m-d H:i', strtotime($accountData['last_login'])) : 'Never'];
-        $logs = $db->executeQuery("SELECT time, string FROM logs WHERE LOWER(string) LIKE ? ORDER BY time DESC LIMIT 10", ['%' . strtolower($user->user_login) . '%'])->fetchAll();
-        foreach ($logs as $log) $formatted[] = ['ip' => 'Log Event', 'date' => date('Y-m-d H:i', $log['time']) . ': ' . $log['string']];
+        foreach ($history as $row) {
+            $source = ($row['source'] === 'web') ? '🌐 Web' : '🎮 Game';
+            $formatted[] = [
+                'ip' => $row['ip'],
+                'date' => date('Y-m-d H:i', strtotime($row['login_time'])) . " ($source)"
+            ];
+        }
         wp_send_json_success($formatted);
     } catch (Throwable $e) { wp_send_json_error($e->getMessage()); }
 });
+
 
 add_action('wp_ajax_acore_char_tool_unstick', function() {
     if (!isset($_POST['nonce']) || !wp_verify_nonce($_POST['nonce'], 'acore-tool-nonce')) wp_send_json_error('Invalid security token.');
