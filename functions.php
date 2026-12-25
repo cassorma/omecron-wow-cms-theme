@@ -215,20 +215,21 @@ add_action('wp_ajax_acore_get_characters', function() {
         $conn = $services->getCharacterEm()->getConnection();
         $results = $conn->executeQuery("SELECT guid, name, level, class, race, gender FROM `characters` WHERE `account` = ? AND `deleteDate` IS NULL ORDER BY `order` ASC, level DESC", [$accountId])->fetchAll();
         $classes = [0=>'Warrior', 1=>'Paladin', 2=>'Paladin', 3=>'Rogue', 4=>'Priest', 5=>'Death Knight', 6=>'Shaman', 7=>'Shaman', 8=>'Warlock', 11=>'Druid', 12=>'Custom'];
-        $races = [0=>'Human', 1=>'Orc', 2=>'Undead', 3=>'Night Elf', 4=>'Tauren', 5=>'Gnome', 6=>'Troll', 7=>'Blood Elf', 8=>'Draenei', 10=>'Custom Race 1', 11=>'Custom Race 2'];
+        $raceNames = [0=>'Human', 1=>'Orc', 2=>'Undead', 3=>'Night Elf', 4=>'Night Elf', 5=>'Gnome', 6=>'Troll', 7=>'Blood Elf', 8=>'Draenei', 10=>'Blood Elf', 11=>'Draenei'];
+        $raceIcons = [0=>0, 1=>1, 2=>2, 3=>3, 4=>3, 5=>5, 6=>6, 7=>7, 8=>8, 10=>7, 11=>8];
         $chars = [];
         foreach ($results as $row) {
             $classId = (int)$row['class'];
             $raceId = (int)$row['race'];
             $gender = ($row['gender'] == 1) ? 'f' : 'm';
             $classIcon = ACORE_THEME_URI . '/assets/images/classes/' . $classId . '.webp';
-            // Only use race icon if the race is in the standard 0-8 range
-            $raceIcon = ($raceId >= 0 && $raceId <= 8) ? ACORE_THEME_URI . '/assets/images/races/' . $raceId . $gender . '.webp' : ACORE_THEME_URI . '/assets/images/chars/default.png';
-            $chars[] = ['id'=>$row['guid'],'name'=>$row['name'],'level'=>$row['level'],'class'=>$classes[$classId] ?? 'Unknown','class_icon'=>$classIcon,'race'=>$races[$raceId] ?? 'Unknown','race_icon'=>$raceIcon,'icon'=>ACORE_THEME_URI . '/assets/images/chars/default.png'];
+            $iconIdx = $raceIcons[$raceId] ?? 0;
+            $raceIcon = ACORE_THEME_URI . '/assets/images/races/' . $iconIdx . $gender . '.webp';
+            $chars[] = ['id'=>$row['guid'],'name'=>$row['name'],'level'=>$row['level'],'class'=>$classes[$classId] ?? 'Unknown','class_icon'=>$classIcon,'race'=>$raceNames[$raceId] ?? 'Unknown','race_icon'=>$raceIcon,'icon'=>ACORE_THEME_URI . '/assets/images/chars/default.png'];
         }
         wp_send_json_success($chars);
     } catch (Throwable $e) { wp_send_json_error($e->getMessage()); }
-});;;;;;;;
+});;;;;;;;;
 
 add_action('wp_ajax_acore_save_char_order', function() {
     if (!isset($_POST['nonce']) || !wp_verify_nonce($_POST['nonce'], 'acore-tool-nonce')) wp_send_json_error('Invalid security token.');
