@@ -11,8 +11,11 @@ get_header();
 ?>
 
 <div class="acore-center-wrapper">
-    <div class="acore-profile-card registration-card">
+    <div class="acore-profile-card login-card">
         
+                <div class="login-logo-area">
+            <img src="<?php echo get_stylesheet_directory_uri(); ?>/assets/images/azerothcore-logo.png" alt="Omecron Technology" class="login-logo">
+        </div>
                 <div class="login-logo-area">
             <img src="<?php echo get_stylesheet_directory_uri(); ?>/assets/images/azerothcore-logo.png" alt="Omecron Technology" class="login-logo">
         </div>
