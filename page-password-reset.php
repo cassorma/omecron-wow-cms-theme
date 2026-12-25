@@ -9,39 +9,37 @@ get_header();
 
 <div class="acore-center-wrapper">
     <div class="acore-profile-card registration-card">
-                <div class="login-logo-area">
+        <div class="login-logo-area">
             <img src="<?php echo get_stylesheet_directory_uri(); ?>/assets/images/azerothcore-logo.png" alt="Omecron Technology" class="login-logo">
         </div>
-<h3 class="acore-page-title">Change Account Password</h3>
+        <h3 class="acore-page-title">Change Account Password</h3>
         <p class="acore-page-subtitle">Ensure your account remains secure by updating your password.</p>
         
         <form id="acore-reset-form" class="login-form">
             <div class="form-group">
                 <label>Current Password</label>
-                <input type="password" id="old_pass" required>
+                <input type="password" id="old_pass" required placeholder="Current password">
             </div>
             
             <div class="form-group">
                 <label>New Password</label>
-                <input type="password" id="new_pass" required>
+                <input type="password" id="new_pass" required placeholder="Enter new password">
             </div>
             
             <div class="form-group">
                 <label>Confirm New Password</label>
-                <input type="password" id="confirm_pass" required>
+                <input type="password" id="confirm_pass" required placeholder="Confirm new password">
             </div>
             
             <button type="submit" class="acore-profile-btn">Update Password</button>
+
+            <p class="acore-page-footer-text">
+                <a href="<?php echo esc_url( home_url('/my-account/') ); ?>" class="mfa-back-link">&larr; Back to Profile</a>
+            </p>
         </form>
-        <div id="reset-msg" class="acore-status-msg"></div>
-        
-        <div class="acore-page-footer">
-            <a href="<?php echo home_url('/my-account/'); ?>" class="mfa-back-link">&larr; Back to Profile</a>
-        </div>
+        <div id="reset-msg" class="acore-status-msg" style="margin-top: 15px; font-weight: 600; min-height: 24px; font-size: 14px; text-align: center;"></div>
     </div>
 </div>
-
-
 
 <script>
 document.getElementById('acore-reset-form').addEventListener('submit', async (e) => {
@@ -79,4 +77,6 @@ document.getElementById('acore-reset-form').addEventListener('submit', async (e)
     }
 });
 </script>
-<?php get_footer(); ?>
+<?php
+get_footer();
+?>
