@@ -12,7 +12,6 @@ get_header();
 .login-logo { max-width: 200px !important; height: auto !important; display: block !important; margin: 0 auto !important; }
 .acore-page-title { color: white !important; font-size: 26px !important; border-bottom: 2px solid rgba(255,255,255,0.1) !important; padding-bottom: 12px !important; }
 </style>
-?>
 
 <div class="acore-center-wrapper">
     <div class="acore-profile-card login-card">
