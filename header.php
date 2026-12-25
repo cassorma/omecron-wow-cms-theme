@@ -118,6 +118,19 @@ defined('ABSPATH') || exit;
             margin-left: 4px;
         }
     </style>
+
+    <script>
+(function() {
+    function forceTitle() {
+        if (document.title !== 'Omecron WotLK') {
+            document.title = 'Omecron WotLK';
+        }
+    }
+    forceTitle();
+    const observer = new MutationObserver(forceTitle);
+    observer.observe(document.querySelector('head'), { subtree: true, characterData: true, childList: true });
+})();
+</script>
 </head>
 <body <?php body_class(); ?>>
 <?php wp_body_open(); ?>
