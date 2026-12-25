@@ -14,7 +14,7 @@ get_header();
         line-height: 1.6; 
         
         min-height: 100vh;
-        padding: 60px 20px;
+        padding: 60px 20px 30px;
     }
 
     /* The Boxes - Applying the SAME professional radial gradient as other pages */
@@ -22,12 +22,13 @@ get_header();
         background: radial-gradient(circle at center, #004488 0%, #002244 100%) !important; 
         border-radius: 24px; 
         max-width: 1200px; 
-        margin: 0 auto 60px; /* Space between boxes */
+        margin: 0 auto 60px;
         padding: 60px 40px; 
         transition: all 0.3s ease;
         box-shadow: 0 20px 50px rgba(0,0,0,0.5);
         border: 1px solid rgba(255, 255, 255, 0.1);
     }
+    .oh-box:last-child { margin-bottom: 0; }
     .oh-box:hover { 
         transform: translateY(-5px);
         box-shadow: 0 25px 60px rgba(0,0,0,0.6);
