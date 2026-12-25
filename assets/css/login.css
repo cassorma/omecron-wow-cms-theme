@@ -107,3 +107,30 @@
     color: rgba(255,255,255,0.8);
     text-align: center;
 }
+
+/* Full Page Navy Background for Auth Pages */
+.acore-center-wrapper {
+    background: #001122 !important; /* Deep navy solid background */
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    z-index: 9999;
+}
+
+/* Ensure the layout is a column with gaps */
+.login-form {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    text-align: left;
+    margin: 0 auto;
+}
+
+/* Adjust form group for better spacing */
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
