@@ -224,7 +224,7 @@ add_action('wp_ajax_acore_get_characters', function() {
         }
         wp_send_json_success($chars);
     } catch (Throwable $e) { wp_send_json_error($e->getMessage()); }
-});;
+});;;
 
 add_action('wp_ajax_acore_save_char_order', function() {
     if (!isset($_POST['nonce']) || !wp_verify_nonce($_POST['nonce'], 'acore-tool-nonce')) wp_send_json_error('Invalid security token.');
