@@ -1,136 +1,155 @@
-/* Auth Page Specific Styles */
 
-/* Centering the card inside the theme's .acore-main */
+/* Auth Page Immersive Styles */
+
+/* 1. The Full Page Overlay */
 .acore-center-wrapper {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    min-height: 60vh;
-    width: 100%;
-    padding: 20px 0;
+    display: flex !important;
+    justify-content: center !important;
+    align-items: center !important;
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    width: 100vw !important;
+    height: 100vh !important;
+    background: #001122 !important; /* Deep Navy Solid Background */
+    z-index: 10000 !important;
+    padding: 20px !important;
+    box-sizing: border-box !important;
+    font-family: 'Segoe UI', Roboto, Arial, sans-serif !important;
 }
 
-/* The Theme Element: Radial Gradient Panel */
+/* 2. The Radial Gradient Card */
 .login-card, 
 .registration-card,
 .acore-profile-card,
 .acore-auth-card {
     background: radial-gradient(circle at center, #004488 0%, #002244 100%) !important;
-    backdrop-filter: none !important;
-    -webkit-backdrop-filter: none !important;
-    border: 1px solid rgba(255, 255, 255, 0.1) !important;
+    border: 1px solid rgba(255, 255, 255, 0.15) !important;
     border-radius: 24px !important;
-    box-shadow: 0 20px 50px rgba(0,0,0,0.5) !important;
+    box-shadow: 0 25px 60px rgba(0,0,0,0.7) !important;
     color: white !important;
-    padding: 30px !important;
-    max-width: 400px;
-    width: 100%;
-    text-align: center;
-    margin: 0 auto;
+    padding: 40px !important;
+    max-width: 420px !important;
+    width: 100% !important;
+    text-align: center !important;
+    margin: 0 auto !important;
+    backdrop-filter: blur(10px) !important;
 }
 
-/* Logo Scaling */
+/* 3. Logo Area */
 .login-logo-area {
-    margin-bottom: 25px;
+    margin-bottom: 30px !important;
 }
 .login-logo {
-    max-width: 180px;
-    height: auto;
-    display: block;
-    margin: 0 auto;
+    max-width: 200px !important;
+    height: auto !important;
+    display: block !important;
+    margin: 0 auto !important;
+    filter: drop-shadow(0 0 10px rgba(255,255,255,0.2)) !important;
 }
 
-.login label, 
-.acore-auth-field label,
+/* 4. Typography */
+.acore-page-title {
+    margin: 0 0 10px 0 !important;
+    font-size: 26px !important;
+    font-weight: 800 !important;
+    color: white !important;
+    border-bottom: 2px solid rgba(255,255,255,0.1) !important;
+    padding-bottom: 12px !important;
+    text-align: center !important;
+}
+.acore-page-subtitle {
+    margin-bottom: 30px !important;
+    opacity: 0.8 !important;
+    font-size: 15px !important;
+    line-height: 1.5 !important;
+    text-align: center !important;
+}
+
+/* 5. Form Layout */
+.login-form {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 20px !important;
+    text-align: left !important;
+}
+
+.form-group {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 8px !important;
+}
+
 .form-group label {
     color: white !important;
-    display: block;
-    margin-bottom: 8px;
-    opacity: 0.8;
-    font-size: 14px;
+    opacity: 0.8 !important;
+    font-size: 13px !important;
+    font-weight: 600 !important;
+    margin-left: 2px !important;
 }
 
-.login input[type="text"], 
-.login input[type="password"],
-.acore-auth-field input,
 .form-group input {
-    background: rgba(255, 255, 255, 0.1) !important;
+    background: rgba(255, 255, 255, 0.08) !important;
     border: 1px solid rgba(255, 255, 255, 0.2) !important;
     color: white !important;
-    border-radius: 6px !important;
-    padding: 12px !important;
+    border-radius: 8px !important;
+    padding: 14px !important;
     width: 100% !important;
-    margin-bottom: 20px !important;
-    box-sizing: border-box;
+    box-sizing: border-box !important;
+    font-size: 15px !important;
+    transition: all 0.2s ease !important;
 }
 
-.login input[type="submit"], 
-.acore-btn-primary,
+.form-group input:focus {
+    background: rgba(255, 255, 255, 0.15) !important;
+    border-color: rgba(255, 255, 255, 0.5) !important;
+    outline: none !important;
+    box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.1) !important;
+}
+
+/* 6. Buttons */
 .acore-profile-btn {
     background: #ffffff !important;
     color: #003366 !important;
     border: none !important;
-    font-weight: 700 !important;
+    font-weight: 800 !important;
     text-transform: uppercase !important;
-    border-radius: 6px !important;
-    box-shadow: 0 2px 4px rgba(0,0,0,0.2) !important;
-    transition: all 0.2s ease !important;
-    cursor: pointer;
-    padding: 14px 24px !important;
+    border-radius: 8px !important;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.3) !important;
+    transition: all 0.3s ease !important;
+    cursor: pointer !important;
+    padding: 16px 24px !important;
     width: 100% !important;
+    font-size: 15px !important;
+    margin-top: 10px !important;
 }
 
-.login input[type="submit"]:hover, 
-.acore-btn-primary:hover,
 .acore-profile-btn:hover {
-    background: #f0f0f0 !important;
-    transform: translateY(-1px);
+    background: #f8f8f8 !important;
+    transform: translateY(-2px) !important;
+    box-shadow: 0 6px 15px rgba(0,0,0,0.4) !important;
 }
 
-.login #nav a, .login #backtoblog a, .acore-auth-footer a, .mfa-back-link {
-    color: rgba(255,255,255,0.7) !important;
-    text-decoration: none;
-    display: block;
-    margin-top: 20px;
-    text-align: center;
+/* 7. Footer & Status */
+.acore-page-footer-text, .mfa-back-link {
+    color: rgba(255,255,255,0.6) !important;
+    text-decoration: none !important;
+    display: block !important;
+    margin-top: 25px !important;
+    text-align: center !important;
+    font-size: 13px !important;
+    transition: opacity 0.2s ease !important;
 }
-.login #nav a:hover, .login #backtoblog a:hover, .acore-auth-footer a:hover, .mfa-back-link:hover {
+
+.mfa-back-link:hover {
     color: white !important;
-}
-.login #nav ul li a:after {
-    display: none !important;
+    opacity: 1 !important;
 }
 
-.acore-page-footer-text {
-    margin-top: 20px;
-    font-size: 14px;
-    color: rgba(255,255,255,0.8);
-    text-align: center;
-}
-
-/* Full Page Navy Background for Auth Pages */
-.acore-center-wrapper {
-    background: #001122 !important; /* Deep navy solid background */
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100vw;
-    height: 100vh;
-    z-index: 9999;
-}
-
-/* Ensure the layout is a column with gaps */
-.login-form {
-    display: flex;
-    flex-direction: column;
-    gap: 15px;
-    text-align: left;
-    margin: 0 auto;
-}
-
-/* Adjust form group for better spacing */
-.form-group {
-    display: flex;
-    flex-direction: column;
-    gap: 5px;
+.acore-status-msg {
+    margin-top: 20px !important;
+    font-weight: 600 !important;
+    min-height: 24px !important;
+    font-size: 14px !important;
+    text-align: center !important;
 }
