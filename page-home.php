@@ -7,32 +7,30 @@ get_header();
 ?>
 
 <style>
-    /* Global Home Wrapper - Unified Navy Gradient Background */
+    /* Global Home Wrapper - Solid Deep Navy to make boxes pop */
     .omecron-home { 
         font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; 
         color: white; 
         line-height: 1.6; 
-        background: radial-gradient(circle at center, #004488 0%, #002244 100%) !important;
+        background: #001a33 !important; /* Deep base navy */
         min-height: 100vh;
         padding: 60px 20px;
     }
 
-    /* The "Floating Box" Style (Glassmorphism) */
+    /* The Boxes - Applying the SAME professional radial gradient as other pages */
     .oh-box { 
-        background: rgba(0, 0, 0, 0.4) !important; 
-        backdrop-filter: blur(12px);
-        -webkit-backdrop-filter: blur(12px);
-        border: 1px solid rgba(255, 255, 255, 0.1) !important; 
+        background: radial-gradient(circle at center, #004488 0%, #002244 100%) !important; 
         border-radius: 24px; 
         max-width: 1200px; 
-        margin: 0 auto 60px; /* Bottom margin creates the space between boxes */
+        margin: 0 auto 60px; /* Space between boxes */
         padding: 60px 40px; 
         transition: all 0.3s ease;
-        box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+        box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+        border: 1px solid rgba(255, 255, 255, 0.1);
     }
     .oh-box:hover { 
-        border-color: rgba(255, 255, 255, 0.2) !important; 
         transform: translateY(-5px);
+        box-shadow: 0 25px 60px rgba(0,0,0,0.6);
     }
 
     /* Hero Box Contents */
@@ -102,7 +100,7 @@ get_header();
         gap: 30px; 
     }
     .oh-card { 
-        background: rgba(255, 255, 255, 0.05) !important; 
+        background: rgba(0, 0, 0, 0.3) !important; 
         padding: 40px; 
         border-radius: 15px; 
         border: 1px solid rgba(255, 255, 255, 0.1) !important; 
@@ -111,7 +109,7 @@ get_header();
         color: white !important;
     }
     .oh-card:hover { 
-        background: rgba(255, 255, 255, 0.1) !important; 
+        background: rgba(0, 0, 0, 0.5) !important; 
         transform: translateY(-5px);
         border-color: rgba(255, 255, 255, 0.3) !important;
     }
