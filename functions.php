@@ -6,9 +6,12 @@
 defined('ABSPATH') || exit;
 
 
+add_filter('pre_get_document_title', function() {
+    return 'Omecron WotLK';
+}, 9999);
 add_filter('document_title_parts', function($title) {
     return ['Omecron WotLK'];
-}, 999);
+}, 9999);
 
 
 
@@ -388,5 +391,6 @@ add_filter('template_include', function($template) {
     if (strpos($uri, '/mfa-setup/') !== false) return ACORE_THEME_DIR . '/page-mfa-setup.php';
     if (strpos($uri, '/login') !== false) return ACORE_THEME_DIR . '/page-login.php';
     if (strpos($uri, '/register') !== false) return ACORE_THEME_DIR . '/page-register.php';
+    
     return $template;
 }, 999);
