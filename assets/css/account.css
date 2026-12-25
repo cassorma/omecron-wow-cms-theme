@@ -1,4 +1,3 @@
-
 /* WooCommerce My Account Page Redesign */
 
 /* Ensure the body background matches the unified theme: Solid Deep Navy */
@@ -9,7 +8,8 @@ body.woocommerce-account {
 
 /* Container Gradient Panels */
 .woocommerce-account .woocommerce-MyAccount-content, 
-.woocommerce-account .woocommerce-MyAccount-navigation {
+.woocommerce-account .woocommerce-MyAccount-navigation,
+.woocommerce-account table.shop_table {
     background: radial-gradient(circle at center, #004488 0%, #002244 100%) !important;
     backdrop-filter: none !important;
     -webkit-backdrop-filter: none !important;
@@ -104,13 +104,7 @@ body.woocommerce-account {
     margin-top: 0 !important;
 }
 
-/* Tables in account page - Keep them slightly darker for contrast */
-.woocommerce-account table.shop_table {
-    background: rgba(0,0,0,0.3) !important;
-    color: white !important;
-    border: 1px solid rgba(255,255,255,0.1) !important;
-}
-
+/* Table Specifics */
 .woocommerce-account table.shop_table th, 
 .woocommerce-account table.shop_table td {
     border: 1px solid rgba(255,255,255,0.1) !important;

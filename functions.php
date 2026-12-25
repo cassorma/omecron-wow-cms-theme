@@ -75,8 +75,12 @@ add_action('login_enqueue_scripts', function() {
 
 add_action('wp_enqueue_scripts', function() {
     $uri = $_SERVER['REQUEST_URI'] ?? '';
-    if (strpos($uri, '/login') !== false || strpos($uri, '/register') !== false) {
-        wp_enqueue_style('acore-login-css', ACORE_THEME_URI . '/assets/css/login.css', [], acore_theme_asset_version('assets/css/login.css'));
+    $auth_pages = ['/login', '/register', '/password-reset', '/mfa-setup'];
+    foreach ($auth_pages as $page) {
+        if (strpos($uri, $page) !== false) {
+            wp_enqueue_style('acore-login-css', ACORE_THEME_URI . '/assets/css/login.css', [], acore_theme_asset_version('assets/css/login.css'));
+            break;
+        }
     }
 });
 
