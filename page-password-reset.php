@@ -5,6 +5,8 @@
 
 defined('ABSPATH') || exit;
 get_header();
+?>
+<link rel="stylesheet" href="<?php echo get_stylesheet_directory_uri(); ?>/assets/css/login.css?v=1.1">
 <link rel="stylesheet" href="<?php echo get_stylesheet_directory_uri(); ?>/assets/css/login.css?v=1.1">
 ?>
 
