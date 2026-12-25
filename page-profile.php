@@ -150,7 +150,7 @@ $avatar_url = $custom_avatar ? $custom_avatar : get_avatar_url($user->ID);
         grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
         gap: 25px;
     }
-    .acore-profile-card {
+    .acore-profile-card { display: flex; flex-direction: column; 
         background: radial-gradient(circle at center, #004488 0%, #002244 100%) !important;
         backdrop-filter: none !important;
         padding: 30px;
@@ -274,7 +274,7 @@ $avatar_url = $custom_avatar ? $custom_avatar : get_avatar_url($user->ID);
         background: #f0f0f0 !important;
         transform: translateY(-1px);
     }
-    .acore-conn-logs {
+    .acore-conn-logs { max-height: 400px; overflow-y: auto; 
         margin-top: 20px;
         background: rgba(0, 0, 0, 0.3) !important;
         padding: 15px;
