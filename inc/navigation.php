@@ -45,7 +45,7 @@ function acore_theme_account_links()
     echo '<div class="acore-account">';
     if (is_user_logged_in()) {
         $account = home_url('/my-account/');
-        printf('<a class="acore-account-btn" href="%s">%s</a>', esc_url($account), esc_html(wp_get_current_user()->user_login));
+        printf('<a class="acore-account-btn" href="%s">%s</a>', esc_url($account), esc_html(wp_get_current_user()->display_name));
         if (function_exists('acore_theme_points_available') && acore_theme_points_available()) {
             printf('<span class="acore-account-points">%s</span>', esc_html(acore_theme_points_format(acore_theme_points_balance())));
         }
