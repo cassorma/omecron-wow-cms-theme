@@ -88,13 +88,14 @@ $avatar_url = $custom_avatar ? $custom_avatar : get_avatar_url($user->ID);
                     <thead>
                         <tr>
                             <th>Character</th>
+                            <th>Race</th>
                             <th>Level</th>
                             <th>Class</th>
                             <th>Tools</th>
                         </tr>
                     </thead>
                     <tbody id="acore-char-list">
-                        <tr><td colspan="4" style="text-align:center">Loading characters...</td></tr>
+                        <tr><td colspan="5" style="text-align:center">Loading characters...</td></tr>
                     </tbody>
                 </table>
             </div>
@@ -379,6 +380,7 @@ $avatar_url = $custom_avatar ? $custom_avatar : get_avatar_url($user->ID);
                     list.innerHTML = data.data.map(char => `
                         <tr data-guid="${char.id}">
                             <td><div class="char-cell-info"><img src="${char.race_icon}" class="char-icon" onerror="this.src='https://cdn-icons-png.flaticon.com/512/1033/1033915.png'"> ${char.name}</div></td>
+                            <td>${char.race}</td>
                             <td>${char.level}</td>
                             <td><div class="char-cell-info"><img src="${char.class_icon}" class="char-icon" onerror="this.src='https://cdn-icons-png.flaticon.com/512/1033/1033915.png'"> ${char.class}</div></td>
                             <td>
@@ -392,10 +394,10 @@ $avatar_url = $custom_avatar ? $custom_avatar : get_avatar_url($user->ID);
                             </td>
                         </tr>`, ).join('');
                 } else {
-                    list.innerHTML = '<tr><td colspan="4" style="text-align:center">No characters found.</td></tr>';
+                    list.innerHTML = '<tr><td colspan="5" style="text-align:center">No characters found.</td></tr>';
                 }
             } catch (e) {
-                list.innerHTML = '<tr><td colspan="4" style="text-align:center">Error loading characters.</td></tr>';
+                list.innerHTML = '<tr><td colspan="5" style="text-align:center">Error loading characters.</td></tr>';
             }
         }
         loadCharacters();
