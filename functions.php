@@ -61,7 +61,7 @@ add_action('login_enqueue_scripts', function() {
     wp_enqueue_style('acore-login-css', ACORE_THEME_URI . '/assets/css/login.css', [], acore_theme_asset_version('assets/css/login.css'));
 });
 
-// NEW: Enqueue login CSS for our custom login and registration pages
+// Enqueue login CSS for our custom login and registration pages
 add_action('wp_enqueue_scripts', function() {
     $uri = $_SERVER['REQUEST_URI'] ?? '';
     if (strpos($uri, '/login') !== false || strpos($uri, '/register') !== false) {
@@ -187,7 +187,7 @@ add_action('wp_ajax_acore_get_characters', function() {
     if (!is_user_logged_in()) wp_send_json_error('Unauthorized');
     $user = wp_get_current_user();
     try {
-        $services = \\ACore\\Manager\\ACoreServices::I();
+        $services = \ACore\Manager\ACoreServices::I();
         $accountId = $services->getAcoreAccountIdByName($user->user_login);
         if (!$accountId) wp_send_json_error('No account found');
         $conn = $services->getCharacterEm()->getConnection();
@@ -208,7 +208,7 @@ add_action('wp_ajax_acore_save_char_order', function() {
     $order = $_POST['order'] ?? '';
     try {
         $user = wp_get_current_user();
-        $services = \\ACore\\Manager\\ACoreServices::I();
+        $services = \ACore\Manager\ACoreServices::I();
         $accountId = $services->getAcoreAccountIdByName($user->user_login);
         $conn = $services->getCharacterEm()->getConnection();
         $guids = explode(',', $order);
@@ -224,7 +224,7 @@ add_action('wp_ajax_acore_get_connections', function() {
     if (!is_user_logged_in()) wp_send_json_error('Unauthorized');
     $user = wp_get_current_user();
     try {
-        $services = \\ACore\\Manager\\ACoreServices::I();
+        $services = \ACore\Manager\ACoreServices::I();
         $db = $services->getAuthDbConnection();
         $formatted = [];
         $accountData = $db->executeQuery("SELECT last_ip, last_login FROM account WHERE username = ? LIMIT 1", [$user->user_login])->fetchAssociative();
@@ -240,7 +240,7 @@ add_action('wp_ajax_acore_char_tool_unstick', function() {
     if (!is_user_logged_in()) wp_send_json_error('Unauthorized');
     $charId = $_POST['charId'] ?? '';
     try {
-        $services = \\ACore\\Manager\\ACoreServices::I();
+        $services = \ACore\Manager\ACoreServices::I();
         $conn = $services->getCharacterEm()->getConnection();
         $conn->executeStatement("UPDATE `characters` SET position_x = 0, position_y = 0, position_z = 0, map = 0 WHERE guid = ?", [$charId]);
         wp_send_json_success('Unstuck!');
@@ -252,7 +252,7 @@ add_action('wp_ajax_acore_char_tool_mail', function() {
     if (!is_user_logged_in()) wp_send_json_error('Unauthorized');
     $charId = $_POST['charId'] ?? '';
     try {
-        $services = \\ACore\\Manager\\ACoreServices::I();
+        $services = \ACore\Manager\ACoreServices::I();
         $conn = $services->getCharacterEm()->getConnection();
         $conn->executeStatement("UPDATE `mail` SET checked = 1 WHERE receiver = ?", [$charId]);
         wp_send_json_success('Returned!');
@@ -264,7 +264,7 @@ add_action('wp_ajax_acore_char_tool_hearth', function() {
     if (!is_user_logged_in()) wp_send_json_error('Unauthorized');
     $charId = $_POST['charId'] ?? '';
     try {
-        $services = \\ACore\\Manager\\ACoreServices::I();
+        $services = \ACore\Manager\ACoreServices::I();
         $conn = $services->getCharacterEm()->getConnection();
         $conn->executeStatement("UPDATE `characters` SET position_x = 0, position_y = 0, position_z = 0, map = 0 WHERE guid = ?", [$charId]);
         wp_send_json_success('Teleported!');
@@ -279,7 +279,7 @@ add_action('wp_ajax_acore_change_password_custom', function() {
     if (!wp_check_password($oldPass, $user->user_pass, $user->ID)) wp_send_json_error('Wrong old password.');
     try {
         wp_set_password($newPass, $user->ID);
-        $services = \\ACore\\Manager\\ACoreServices::I();
+        $services = \ACore\Manager\ACoreServices::I();
         $services->getServerSoap()->executeCommand('account set password ' . $user->user_login . ' ' . $newPass . ' ' . $newPass);
         wp_send_json_success('Updated!');
     } catch (Throwable $e) { wp_send_json_error($e->getMessage()); }
@@ -303,7 +303,7 @@ add_action('wp_ajax_acore_mfa_verify_enable', function() {
     $secret = get_user_meta($user->ID, 'acore_mfa_pending_secret', true);
     if (!acore_totp_validate($secret, $code)) wp_send_json_error('Invalid code.');
     try {
-        $services = \\ACore\\Manager\\ACoreServices::I();
+        $services = \ACore\Manager\ACoreServices::I();
         $accountId = $services->getAcoreAccountIdByName($user->user_login);
         $conn = $services->getAccountEm()->getConnection();
         $conn->executeStatement('UPDATE account SET totp_secret = ? WHERE id = ?', [$secret, $accountId]);
