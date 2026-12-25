@@ -5,6 +5,12 @@
 
 defined('ABSPATH') || exit;
 
+
+add_filter('pre_get_document_title', function() {
+    return 'Omecron WotLK';
+});
+
+
 define('ACORE_THEME_VERSION', '1.0.0');
 define('ACORE_THEME_DIR', get_stylesheet_directory());
 define('ACORE_THEME_URI', get_stylesheet_directory_uri());
