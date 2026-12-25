@@ -13,20 +13,17 @@ get_header();
 <div class="acore-center-wrapper">
     <div class="acore-profile-card registration-card">
         
-                <div class="login-logo-area">
-            <img src="<?php echo get_stylesheet_directory_uri(); ?>/assets/images/azerothcore-logo.png" alt="Omecron Technology" class="login-logo">
-        </div>
         <h3 class="acore-page-title">Two-Factor Authentication</h3>
         <p class="acore-page-subtitle">
             Secure your account by linking it to an authenticator app <br>
             <span class="acore-sub-hint" style="font-size: 12px; opacity: 0.6;">(Google Authenticator, Aegis, Authy, etc.)</span>
         </p>
         
-        <div id="mfa-step-1" class="login-form" class="login-form">
+        <div id="mfa-step-1" class="login-form">
             <button id="btn-gen-secret" class="acore-profile-btn">Generate Setup Key</button>
         </div>
 
-        <div id="mfa-step-2" class="login-form" style="display: none;" class="login-form">
+        <div id="mfa-step-2" style="display: none;" class="login-form">
             <div class="mfa-qr-wrapper" style="background: white; padding: 10px; display: inline-block; border-radius: 12px; margin-bottom: 15px; box-shadow: 0 0 20px rgba(0,0,0,0.3); text-align: center;">
                 <img id="mfa-qr-code" src="" alt="QR Code" style="display: block; margin: 0 auto; max-width: 140px;">
             </div>
