@@ -307,6 +307,26 @@ add_action('wp_ajax_acore_mfa_verify_enable', function() {
     } catch (Throwable $e) { wp_send_json_error($e->getMessage()); }
 });
 
+
+add_action('wp_ajax_acore_upload_profile_pic', function() {
+    if (!isset($_POST['nonce']) || !wp_verify_nonce($_POST['nonce'], 'acore-tool-nonce')) {
+        wp_send_json_error('Invalid security token.');
+    }
+    if (!is_user_logged_in()) wp_send_json_error('Unauthorized');
+    if (empty($_FILES['profile_pic'])) wp_send_json_error('No file uploaded.');
+
+    require_once(ABSPATH . 'wp-admin/includes/file.php');
+    $uploaded_file = wp_handle_upload($_FILES['profile_pic'], ['test_form' => false]);
+
+    if (is_wp_error($uploaded_file)) {
+        wp_send_json_error($uploaded_file->get_error_message());
+    }
+
+    update_user_meta(get_current_user_id(), 'acore_profile_pic', $uploaded_file['url']);
+    wp_send_json_success(['url' => $uploaded_file['url']]);
+});
+
+
 add_action('admin_head', function() {
     echo '<style>body.wp-admin { background: #002244 !important; color: white !important; } #wpadminbar { background: #001122 !important; } #adminmenu { background-color: #002244 !important; }</style>';
 });

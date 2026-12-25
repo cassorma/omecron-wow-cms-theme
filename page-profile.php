@@ -18,7 +18,17 @@ $user = wp_get_current_user();
 <div class="acore-profile-container">
     <div class="acore-profile-header">
         <div class="acore-profile-avatar">
-            <?php echo get_avatar($user->ID, 128); ?>
+            <?php 
+$custom_avatar = get_user_meta($user->ID, 'acore_profile_pic', true);
+$avatar_url = $custom_avatar ? $custom_avatar : get_avatar_url($user->ID);
+?>
+<div class="acore-avatar-container">
+    <img src="<?php echo esc_url($avatar_url); ?>" id="profile-avatar-img" alt="Avatar">
+    <label for="profile-pic-upload" class="avatar-upload-trigger" title="Change Photo">
+        📷
+    </label>
+    <input type="file" id="profile-pic-upload" style="display:none" accept="image/*">
+</div>
         </div>
         <div class="acore-profile-info">
             <h1>Welcome, <?php echo esc_html($user->display_name); ?></h1>
@@ -108,8 +118,8 @@ $user = wp_get_current_user();
         align-items: center;
         gap: 30px;
         margin-bottom: 40px;
-        background: rgba(0, 0, 0, 0.4);
-        backdrop-filter: blur(12px);
+        background: radial-gradient(circle at center, #004488 0%, #002244 100%) !important;
+        backdrop-filter: none !important;
         padding: 30px;
         border-radius: 20px;
         border: 1px solid rgba(255,255,255,0.1);
@@ -136,8 +146,8 @@ $user = wp_get_current_user();
         gap: 25px;
     }
     .acore-profile-card {
-        background: rgba(0, 0, 0, 0.4);
-        backdrop-filter: blur(12px);
+        background: radial-gradient(circle at center, #004488 0%, #002244 100%) !important;
+        backdrop-filter: none !important;
         padding: 25px;
         border-radius: 20px;
         border: 1px solid rgba(255,255,255,0.1);
@@ -261,7 +271,7 @@ $user = wp_get_current_user();
     }
     .acore-conn-logs {
         margin-top: 20px;
-        background: rgba(0,0,0,0.2);
+        background: rgba(0, 0, 0, 0.3) !important;
         padding: 15px;
         border-radius: 10px;
     }
@@ -282,6 +292,43 @@ $user = wp_get_current_user();
         display: flex;
         justify-content: space-between;
     }
+
+    .acore-avatar-container {
+        position: relative;
+        display: inline-block;
+        cursor: pointer;
+    }
+    .acore-avatar-container img {
+        border-radius: 50%;
+        border: 4px solid #ffffff;
+        box-shadow: 0 0 20px rgba(0,0,0,0.5);
+        width: 128px;
+        height: 128px;
+        object-fit: cover;
+    }
+    .avatar-upload-trigger {
+        position: absolute;
+        bottom: 5px;
+        right: 5px;
+        background: white;
+        color: #003366;
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 16px;
+        border: 2px solid #004488;
+        cursor: pointer;
+        transition: transform 0.2s ease;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+    }
+    .avatar-upload-trigger:hover {
+        transform: scale(1.1);
+        background: #f0f0f0;
+    }
+
 </style>
 
 <script>
@@ -403,7 +450,39 @@ $user = wp_get_current_user();
                 alert('Connection failed.');
             }
         });
-    });
+    
+        document.getElementById('profile-pic-upload').addEventListener('change', async (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            const formData = new FormData();
+            formData.append('action', 'acore_upload_profile_pic');
+            formData.append('nonce', nonce);
+            formData.append('profile_pic', file);
+
+            const img = document.getElementById('profile-avatar-img');
+            img.style.opacity = '0.5';
+            
+            try {
+                const response = await fetch(ajaxUrl, {
+                    method: 'POST',
+                    body: formData
+                });
+                const data = await response.json();
+                if (data.success) {
+                    img.src = data.data.url;
+                    alert('Profile picture updated!');
+                } else {
+                    alert('Error: ' + data.data);
+                }
+            } catch (err) {
+                alert('Upload failed.');
+            } finally {
+                img.style.opacity = '1';
+            }
+        });
+
+});
 })();
 
 function moveRow(btn, direction) {
@@ -435,3 +514,5 @@ async function handleTool(tool, charId) {
     }
 }
 </script>
+
+<?php get_footer(); ?>
