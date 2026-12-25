@@ -220,11 +220,11 @@ add_action('wp_ajax_acore_get_characters', function() {
         foreach ($results as $row) {
             $classInfo = $classes[(int)$row['class']] ?? ['Unknown','unknown'];
             $raceInfo = $races[(int)$row['race']] ?? ['Unknown','unknown'];
-            $chars[] = ['id'=>$row['guid'],'name'=>$row['name'],'level'=>$row['level'],'class'=>$classInfo[0],'class_icon' => 'https://raw.githubusercontent.com/AzerothCore/acore-cms/master/themes/acore-development/assets/images/classes/' . $classInfo[1] . '.png','race'=>$raceInfo[0],'race_icon' => 'https://raw.githubusercontent.com/AzerothCore/acore-cms/master/themes/acore-development/assets/images/races/' . $raceInfo[1] . '.png','icon'=>ACORE_THEME_URI . '/assets/images/chars/default.png'];
+            $chars[] = ['id'=>$row['guid'],'name'=>$row['name'],'level'=>$row['level'],'class'=>$classInfo[0],'class_icon' => ACORE_THEME_URI . '/assets/images/classes/' . $classInfo[1] . '.png','race'=>$raceInfo[0],'race_icon' => ACORE_THEME_URI . '/assets/images/races/' . $raceInfo[1] . '.png','icon'=>ACORE_THEME_URI . '/assets/images/chars/default.png'];
         }
         wp_send_json_success($chars);
     } catch (Throwable $e) { wp_send_json_error($e->getMessage()); }
-});;;
+});;;;;;
 
 add_action('wp_ajax_acore_save_char_order', function() {
     if (!isset($_POST['nonce']) || !wp_verify_nonce($_POST['nonce'], 'acore-tool-nonce')) wp_send_json_error('Invalid security token.');
