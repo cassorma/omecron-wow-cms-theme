@@ -149,12 +149,12 @@ $avatar_url = $custom_avatar ? $custom_avatar : get_avatar_url($user->ID);
     .acore-profile-card {
         background: radial-gradient(circle at center, #004488 0%, #002244 100%) !important;
         backdrop-filter: none !important;
-        padding: 25px;
+        padding: 30px;
         border-radius: 20px;
         border: 1px solid rgba(255,255,255,0.1);
         transition: transform 0.2s ease;
     }
-    .acore-profile-card.acore-profile-card-full {
+    .acore-profile-card.acore-profile-card-full { width: 100% !important; 
         grid-column: 1 / -1;
     }
     .acore-profile-card:hover {
