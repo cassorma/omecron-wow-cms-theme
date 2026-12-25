@@ -6,17 +6,13 @@
 defined('ABSPATH') || exit;
 get_header();
 ?>
-<link rel="stylesheet" href="<?php echo get_stylesheet_directory_uri(); ?>/assets/css/login.css?v=1.1">
-<link rel="stylesheet" href="<?php echo get_stylesheet_directory_uri(); ?>/assets/css/login.css?v=1.1">
-?>
 
 <div class="acore-center-wrapper">
-    <div class="acore-profile-card registration-card">
-        
-                <div class="login-logo-area">
+    <div class="acore-profile-card login-card">
+        <div class="login-logo-area">
             <img src="<?php echo get_stylesheet_directory_uri(); ?>/assets/images/azerothcore-logo.png" alt="Omecron Technology" class="login-logo">
         </div>
-<h3 class="acore-page-title">Create Your Account</h3>
+        <h3 class="acore-page-title">Create Your Account</h3>
         <p class="acore-page-subtitle">Join the Omecron Technology community and start your adventure.</p>
         
         <form id="acore-register-form" class="login-form">
@@ -46,11 +42,9 @@ get_header();
     </div>
 </div>
 
-
-
 <script>
 (function() {
-    document,addEventListener('DOMContentLoaded', function() {
+    document.addEventListener('DOMContentLoaded', function() {
         const ajaxUrl = '<?php echo admin_url('admin-ajax.php'); ?>';
         const nonce = '<?php echo wp_create_nonce('acore-tool-nonce'); ?>';
         const msg = document.getElementById('reg-msg');
