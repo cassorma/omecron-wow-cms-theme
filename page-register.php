@@ -7,8 +7,8 @@ defined('ABSPATH') || exit;
 get_header();
 ?>
 <style>
-.acore-center-wrapper { display: flex !important; justify-content: center !important; align-items: center !important; min-height: 70vh !important; width: 100% !important; padding: 40px 0 20px 0 !important; }
-.login-card { background: radial-gradient(circle at center, #004488 0%, #002244 100%) !important; border-radius: 24px !important; padding: 40px 40px 20px 40px !important; max-width: 420px !important; width: 100% !important; margin: 0 auto !important; color: white !important; box-shadow: 0 25px 60px rgba(0,0,0,0.7) !important; text-align: center !important; }
+.acore-center-wrapper { display: flex !important; justify-content: center !important; align-items: center !important; min-height: 70vh !important; width: 100% !important; padding: 40px 0 10px 0 !important; }
+.login-card { background: radial-gradient(circle at center, #004488 0%, #002244 100%) !important; border-radius: 24px !important; padding: 40px 40px 10px 40px !important; max-width: 420px !important; width: 100% !important; margin: 0 auto !important; color: white !important; box-shadow: 0 25px 60px rgba(0,0,0,0.7) !important; text-align: center !important; }
 
 .acore-page-title { color: white !important; font-size: 26px !important; border-bottom: 2px solid rgba(255,255,255,0.1) !important; padding-bottom: 12px !important; }
 </style>
