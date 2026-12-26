@@ -62,7 +62,7 @@
 .login-form {
     display: flex !important;
     flex-direction: column !important;
-    gap: 20px !important;
+    gap: 15px !important;
     text-align: left !important;
 }
 
@@ -127,7 +127,7 @@
     color: rgba(255,255,255,0.6) !important;
     text-decoration: none !important;
     display: block !important;
-    margin-top: 25px !important;
+    margin-top: 10px !important;
     text-align: center !important;
     font-size: 13px !important;
     transition: opacity 0.2s ease !important;
@@ -139,7 +139,7 @@
 }
 
 .acore-status-msg {
-    margin-top: 20px !important;
+    margin-top: 10px !important;
     font-weight: 600 !important;
     min-height: 24px !important;
     font-size: 14px !important;
