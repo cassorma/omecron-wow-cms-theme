@@ -121,6 +121,47 @@ $custom_login_handler = function() {
 add_action('wp_ajax_acore_custom_login', $custom_login_handler);
 add_action('wp_ajax_nopriv_acore_custom_login', $custom_login_handler);
 
+
+function acore_validate_password_complexity($username, $password, $accountId = null) {
+    if (strlen($password) < 8) {
+        return 'Password must be at least 8 characters long.';
+    }
+    if (strtolower($password) === strtolower($username)) {
+        return 'Password cannot be the same as your username.';
+    }
+    if (stripos($password, $username) !== false) {
+        return 'Password cannot contain your username.';
+    }
+    
+    if ($accountId) {
+        try {
+            $pdo = new PDO("mysql:host=10.20.209.7;dbname=acore_auth", 'acore', 'acore');
+            $stmt = $pdo->prepare("SELECT hash FROM account_password_history WHERE account_id = ? ORDER BY changed_at DESC LIMIT 5");
+            $stmt->execute([$accountId]);
+            $history = $stmt->fetchAll(PDO::FETCH_COLUMN);
+            
+            foreach ($history as $old_hash) {
+                if (password_verify($password, $old_hash)) {
+                    return 'Password cannot be one of your last 5 passwords.';
+                }
+            }
+        } catch (Throwable $e) {
+            error_log("ACORE_PWD_HIST_ERROR: " . $e->getMessage());
+        }
+    }
+    return true;
+}
+
+function acore_record_password_history($accountId, $password) {
+    try {
+        $pdo = new PDO("mysql:host=10.20.209.7;dbname=acore_auth", 'acore', 'acore');
+        $stmt = $pdo->prepare("INSERT INTO account_password_history (account_id, hash) VALUES (?, ?)");
+        $stmt->execute([$accountId, password_hash($password, PASSWORD_DEFAULT)]);
+    } catch (Throwable $e) {
+        error_log("ACORE_PWD_HIST_INSERT_ERROR: " . $e->getMessage());
+    }
+}
+
 $custom_register_handler = function() {
     if (!isset($_POST['nonce']) || !wp_verify_nonce($_POST['nonce'], 'acore-tool-nonce')) {
         wp_send_json_error('Invalid security token.');
@@ -143,7 +184,7 @@ $custom_register_handler = function() {
     if (username_exists($username)) {
         wp_send_json_error('Username is already taken.');
     }
-    if (email_exists($email)) {
+    if (email_exists($email)) { } $val = acore_validate_password_complexity($username, $password); if ($val !== true) { wp_send_json_error($val); }
         wp_send_json_error('Email is already registered.');
     }
     $user_id = wp_create_user($username, $password, $email);
@@ -169,7 +210,7 @@ $custom_register_handler = function() {
                 $hist->execute([$acc['id'], $hash]);
             }
 
-            wp_send_json_success('Account created successfully! Please log in.');
+            try { $services = \ACore\Manager\ACoreServices::I(); $accountId = $services->getAcoreAccountIdByName($username); acore_record_password_history($accountId, $password); } catch(Throwable $e){} wp_send_json_success('Account created successfully! Please log in.');
         } catch (Throwable $e) {
             error_log("ACORE_REG_SOAP_ERROR: " . $e->getMessage());
             wp_send_json_error('Account created on website, but failed to sync with game server.');
@@ -351,12 +392,12 @@ add_action('wp_ajax_acore_change_password_custom', function() {
     if (!is_user_logged_in()) wp_send_json_error('Unauthorized');
     $user = wp_get_current_user();
     $oldPass = $_POST['old_pass'] ?? ''; $newPass = $_POST['new_pass'] ?? '';
-    if (!wp_check_password($oldPass, $user->user_pass, $user->ID)) wp_send_json_error('Wrong old password.');
+    if (!wp_check_password($oldPass, $user->user_pass, $user->ID)) wp_send_json_error('Wrong old password.'); $services = \ACore\Manager\ACoreServices::I(); $accId = $services->getAcoreAccountIdByName($user->user_login); $val = acore_validate_password_complexity($user->user_login, $newPass, $accId); if ($val !== true) { wp_send_json_error($val); }
     try {
         wp_set_password($newPass, $user->ID);
         $services = \ACore\Manager\ACoreServices::I();
         $services->getServerSoap()->executeCommand('account set password ' . $user->user_login . ' ' . $newPass . ' ' . $newPass);
-        wp_send_json_success('Updated!');
+        acore_record_password_history($accId, $newPass); wp_send_json_success('Updated!');
     } catch (Throwable $e) { wp_send_json_error($e->getMessage()); }
 });
 
@@ -478,7 +519,7 @@ $execute_reset_handler = function() {
         $stmt = $pdo->prepare("SELECT id, username FROM account WHERE reset_token = ? AND token_expiry > NOW()");
         $stmt->execute([$token]);
         $account = $stmt->fetch();
-        if (!$account) {
+        if (!$account) { } $val = acore_validate_password_complexity($account['username'], $new_pass, $account['id']); if ($val !== true) { wp_send_json_error($val); }
             wp_send_json_error('The reset link is invalid or has expired.');
         }
 
@@ -524,7 +565,7 @@ $execute_reset_handler = function() {
         $update = $pdo->prepare("UPDATE account SET reset_token = NULL, token_expiry = NULL WHERE id = ?");
         $update->execute([$account['id']]);
         
-        wp_send_json_success('Password has been successfully updated. You can now log in.');
+        acore_record_password_history($account['id'], $new_pass); wp_send_json_success('Password has been successfully updated. You can now log in.');
     } catch (Throwable $e) {
         error_log("ACORE_RESET_EXEC_ERROR: " . $e->getMessage());
         wp_send_json_error('An error occurred while updating your password.');
