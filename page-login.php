@@ -119,6 +119,9 @@ async function openForgotPassword() {
 
 
 
+
+
+
 <style id="nuclear-layout-fix">
     div.acore-center-wrapper { 
         padding: 0px !important; 
@@ -132,13 +135,16 @@ async function openForgotPassword() {
         display: flex !important;
         flex-direction: column !important;
     }
+    .login-form {
+        gap: 5px !important;
+    }
     .acore-status-msg { 
-        margin: 10px auto 0 auto !important; 
+        margin: 0px auto 0 auto !important; 
         text-align: center !important; 
     }
     .forgot-password-container, .acore-page-footer-text {
         text-align: center !important;
-        margin: 10px auto 0 auto !important;
+        margin: 0px auto 0 auto !important;
         padding: 0 !important;
         display: block !important;
     }
