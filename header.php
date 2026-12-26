@@ -168,12 +168,8 @@ defined('ABSPATH') || exit;
 
 <header class="acore-header">
     <div class="acore-container acore-header-inner">
-        <div class="acore-branding">
-            <?php if (has_custom_logo()) : ?>
-                <?php the_custom_logo(); ?>
-            <?php else : ?>
-                <a class="acore-site-title" href="<?php echo esc_url(home_url('/')); ?>" rel="home"><?php bloginfo('name'); ?></a>
-            <?php endif; ?>
+                <div class="acore-branding">
+            <a class="acore-site-title" href="<?php echo esc_url(home_url('/')); ?>" rel="home"><?php bloginfo('name'); ?></a>
         </div>
 
         <?php acore_theme_primary_navigation(); ?>
