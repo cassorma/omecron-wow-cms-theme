@@ -26,13 +26,13 @@ get_header();
             
             
             <button type="submit" class="acore-profile-btn">Log In</button>
-            <div id="login-msg" class="acore-status-msg" ></div>
+            <div id="login-msg" class="acore-status-msg" style="margin: 10px auto 0 auto; text-align: center; font-weight: 600; min-height: 24px; font-size: 14px;"></div>
 
-            <div class="forgot-password-container">
+            <div style="text-align: center; margin: 5px auto; padding: 0;">
                 <a href="#" id="forgot-password-link" style="color: white; opacity: 0.7; font-size: 13px; text-decoration: none;" onclick="openForgotPassword();">Forgot Password?</a>
             </div>
 
-            <p class="acore-page-footer-text">
+            <p class="acore-page-footer-text" style="margin-top: 10px; text-align: center;">
                 Don't have an account? <a href="<?php echo home_url('/register'); ?>" class="mfa-back-link">Register here</a>
             </p>
         </form>

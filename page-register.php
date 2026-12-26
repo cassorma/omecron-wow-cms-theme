@@ -29,9 +29,9 @@ get_header();
             </div>
 
             <button type="submit" class="acore-profile-btn">Create Account</button>
-            <div id="reg-msg" class="acore-status-msg" ></div>
+            <div id="reg-msg" class="acore-status-msg" style="margin: 10px auto 0 auto; text-align: center; font-weight: 600; min-height: 24px; font-size: 14px;"></div>
 
-            <p class="acore-page-footer-text">
+            <p class="acore-page-footer-text" style="margin-top: 10px; text-align: center;">
                 Already have an account? <a href="<?php echo esc_url( home_url('/login') ); ?>" class="mfa-back-link">Log in here</a>
             </p>
         </form>
