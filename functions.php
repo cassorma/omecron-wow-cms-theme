@@ -539,11 +539,7 @@ $execute_reset_handler = function() {
         error_log("ACORE_RESET_EXEC_ERROR: " . $e->getMessage());
         wp_send_json_error('An error occurred while updating your password.');
     }
-};catch (Throwable $e) {
-        error_log("ACORE_RESET_EXEC_ERROR: " . $e->getMessage());
-        wp_send_json_error('An error occurred while updating your password.');
-    }
-};
+
 add_action('wp_ajax_acore_execute_password_reset', $execute_reset_handler);
 add_action('wp_ajax_nopriv_acore_execute_password_reset', $execute_reset_handler);
 
