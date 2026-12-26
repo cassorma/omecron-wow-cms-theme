@@ -10,9 +10,7 @@ get_header();
 
 <div class="acore-center-wrapper">
     <div class="acore-profile-card login-card">
-        <div class="login-logo-area">
-            <img src="<?php echo get_stylesheet_directory_uri(); ?>/assets/images/azerothcore-logo.png" alt="Glacial Reach" class="login-logo">
-        </div>
+        
         <h3 class="acore-page-title">Account Login</h3>
         <p class="acore-page-subtitle">Enter your credentials to access your player dashboard.</p>
         
