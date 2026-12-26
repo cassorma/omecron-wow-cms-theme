@@ -51,9 +51,7 @@ get_header();
             </div>
         </div>
         
-        <div style="text-align: center; margin-top: 30px;">
-            <a href="<?php echo home_url('/login'); ?>" class="acore-profile-btn" style="display: inline-block; width: auto; padding: 10px 30px; font-size: 13px; text-decoration: none;">I Accept & Return to Login</a>
-        </div>
+        
     </div>
 </div>
 
