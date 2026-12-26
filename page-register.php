@@ -87,3 +87,27 @@ get_header();
 <?php
 get_footer();
 ?>
+<style id="nuclear-layout-fix">
+    div.acore-center-wrapper { 
+        padding: 0px !important; 
+        display: flex !important;
+        justify-content: center !important;
+        align-items: center !important;
+    }
+    div.login-card, div.registration-card, div.acore-auth-card { 
+        padding: 20px 20px 20px 20px !important; 
+        margin: 0 auto !important;
+        display: flex !important;
+        flex-direction: column !important;
+    }
+    .acore-status-msg { 
+        margin: 10px auto 0 auto !important; 
+        text-align: center !important; 
+    }
+    .forgot-password-container, .acore-page-footer-text {
+        text-align: center !important;
+        margin: 10px auto 0 auto !important;
+        padding: 0 !important;
+        display: block !important;
+    }
+</style>
