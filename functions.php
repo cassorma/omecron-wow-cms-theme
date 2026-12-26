@@ -474,3 +474,19 @@ $execute_reset_handler = function() {
 };
 add_action('wp_ajax_acore_execute_password_reset', $execute_reset_handler);
 add_action('wp_ajax_nopriv_acore_execute_password_reset', $execute_reset_handler);
+
+/**
+ * Custom SMTP Handler for ProtonMail
+ * Overrides default wp_mail to use specific SMTP credentials.
+ */
+add_action('phpmailer_init', function($phpmailer) {
+    $phpmailer->isSMTP();
+    $phpmailer->Host       = 'smtp.protonmail.ch';
+    $phpmailer->SMTPAuth   = true;
+    $phpmailer->Username    = 'wow@omecron.dev';
+    $phpmailer->Password    = 'R3ZHYFRGFJZ1VVCD';
+    $phpmailer->SMTPSecure = 'tls';
+    $phpmailer->Port       = 587;
+    $phpmailer->From       = 'wow@omecron.dev';
+    $phpmailer->FromName   = 'Glacial Reach Support';
+});
