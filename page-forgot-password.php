@@ -23,7 +23,7 @@ get_header();
             <div id="forgot-msg" class="acore-status-msg" style="margin: 15px auto 0 auto; font-weight: 600; min-height: 24px; font-size: 14px; text-align: center;"></div>
         </form>
         
-        <div style="text-align: center; margin-top: 20px;">
+        <div style="text-align: center; margin: 15px auto 0 auto;">
             <a href="<?php echo home_url('/login'); ?>" style="color: white; opacity: 0.7; font-size: 13px; text-decoration: none;">Back to Login</a>
         </div>
     </div>
