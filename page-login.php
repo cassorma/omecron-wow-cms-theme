@@ -26,7 +26,7 @@ get_header();
             
             
             <button type="submit" class="acore-profile-btn">Log In</button>
-            <div id="login-msg" class="acore-status-msg" style="margin: 10px auto 0 auto; text-align: center; font-weight: 600; min-height: 24px; font-size: 14px;"></div>
+            <div id="login-msg" class="acore-status-msg" style="margin: 0 auto; text-align: center; font-weight: 600; min-height: 0px; font-size: 14px;"></div>
 
             <div style="text-align: center; margin: 5px auto; padding: 0;">
                 <a href="<?php echo home_url('/forgot-password/'); ?>" id="forgot-password-link" style="color: white; opacity: 0.7; font-size: 13px; text-decoration: none;">Forgot Password?</a>
