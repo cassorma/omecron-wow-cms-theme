@@ -172,22 +172,40 @@ $custom_register_handler = function() {
     if (empty($username) || empty($email) || empty($password)) {
         wp_send_json_error('Username, email, and password are required.');
     }
-    
-    // Complexity Requirements
-    if (strlen($password) < 8) {
-        wp_send_json_error('Password must be at least 8 characters long.');
-    }
-    if (strpos(strtolower($password), strtolower($username)) !== false) {
-        wp_send_json_error('Password cannot contain your username.');
-    }
 
     if (username_exists($username)) {
         wp_send_json_error('Username is already taken.');
     }
-    if (email_exists($email)) { } $val = acore_validate_password_complexity($username, $password); if ($val !== true) { wp_send_json_error($val); }
+    if (email_exists($email)) {
         wp_send_json_error('Email is already registered.');
     }
+    
+    $val = acore_validate_password_complexity($username, $password);
+    if ($val !== true) {
+        wp_send_json_error($val);
+    }
+
     $user_id = wp_create_user($username, $password, $email);
+    if (is_wp_error($user_id)) {
+        wp_send_json_error($user_id->get_error_message());
+    } else {
+        try {
+            $services = \ACore\Manager\ACoreServices::I();
+            $soap = $services->getServerSoap();
+            $result = $soap->executeCommand("account create $username $password $email");
+            if (strpos(strtolower($result), 'error') !== false || strpos(strtolower($result), 'failed') !== false) {
+                throw new Exception("SOAP Error: " . $result);
+            }
+            
+            $accountId = $services->getAcoreAccountIdByName($username);
+            acore_record_password_history($accountId, $password);
+            wp_send_json_success('Account created successfully! Please log in.');
+        } catch (Throwable $e) {
+            error_log("ACORE_REG_SOAP_ERROR: " . $e->getMessage());
+            wp_send_json_error('Account created on website, but failed to sync with game server.');
+        }
+    }
+};$user_id = wp_create_user($username, $password, $email);
     if (is_wp_error($user_id)) {
         wp_send_json_error($user->get_error_message());
     } else {
@@ -519,35 +537,20 @@ $execute_reset_handler = function() {
         $stmt = $pdo->prepare("SELECT id, username FROM account WHERE reset_token = ? AND token_expiry > NOW()");
         $stmt->execute([$token]);
         $account = $stmt->fetch();
-        if (!$account) { } $val = acore_validate_password_complexity($account['username'], $new_pass, $account['id']); if ($val !== true) { wp_send_json_error($val); }
+        if (!$account) {
             wp_send_json_error('The reset link is invalid or has expired.');
         }
-
-        // Complexity Requirements
-        if (strlen($new_pass) < 8) {
-            wp_send_json_error('Password must be at least 8 characters long.');
-        }
-        if (strpos(strtolower($new_pass), strtolower($account['username'])) !== false) {
-            wp_send_json_error('Password cannot contain your username.');
-        }
-
-        // Check last 5 passwords
-        $stmt_hist = $pdo->prepare("SELECT password_hash FROM password_history WHERE account_id = ? ORDER BY created_at DESC LIMIT 5");
-        $stmt_hist->execute([$account['id']]);
-        $history = $stmt_hist->fetchAll();
-        foreach ($history as $row) {
-            if (password_verify($new_pass, $row['password_hash'])) {
-                wp_send_json_error('You cannot reuse any of your last 5 passwords.');
-            }
-        }
         
-        // 1. Update WordPress Password
+        $val = acore_validate_password_complexity($account['username'], $new_pass, $account['id']);
+        if ($val !== true) {
+            wp_send_json_error($val);
+        }
+
         $wp_user = get_user_by('login', $account['username']);
         if ($wp_user) {
             wp_set_password($new_pass, $wp_user->ID);
         }
 
-        // 2. Use SOAP to set password
         $services = \ACore\Manager\ACoreServices::I();
         $soap = $services->getServerSoap();
         $result = $soap->executeCommand("account set password " . $account['username'] . " " . $new_pass . " " . $new_pass);
@@ -556,17 +559,16 @@ $execute_reset_handler = function() {
             throw new Exception("SOAP Error: " . $result);
         }
 
-        // 3. Record new password in history
-        $new_hash = password_hash($new_pass, PASSWORD_DEFAULT);
-        $insert_hist = $pdo->prepare("INSERT INTO password_history (account_id, password_hash) VALUES (?, ?)");
-        $insert_hist->execute([$account['id'], $new_hash]);
-
-        // 4. Clear the token
+        acore_record_password_history($account['id'], $new_pass);
         $update = $pdo->prepare("UPDATE account SET reset_token = NULL, token_expiry = NULL WHERE id = ?");
         $update->execute([$account['id']]);
         
-        acore_record_password_history($account['id'], $new_pass); wp_send_json_success('Password has been successfully updated. You can now log in.');
+        wp_send_json_success('Password has been successfully updated. You can now log in.');
     } catch (Throwable $e) {
+        error_log("ACORE_RESET_EXEC_ERROR: " . $e->getMessage());
+        wp_send_json_error('An error occurred while updating your password.');
+    }
+};catch (Throwable $e) {
         error_log("ACORE_RESET_EXEC_ERROR: " . $e->getMessage());
         wp_send_json_error('An error occurred while updating your password.');
     }
