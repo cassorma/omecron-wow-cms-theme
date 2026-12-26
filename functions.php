@@ -454,18 +454,26 @@ $execute_reset_handler = function() {
     }
     try {
         $pdo = new PDO("mysql:host=10.20.209.7;dbname=acore_auth", 'acore', 'acore');
-        $stmt = $pdo->prepare("SELECT id FROM account WHERE reset_token = ? AND token_expiry > NOW()");
+        $stmt = $pdo->prepare("SELECT id, username FROM account WHERE reset_token = ? AND token_expiry > NOW()");
         $stmt->execute([$token]);
         $account = $stmt->fetch();
         if (!$account) {
             wp_send_json_error('The reset link is invalid or has expired.');
         }
-        $hashed_pass = password_hash($new_pass, PASSWORD_DEFAULT); // ACore uses password_hash usually, but let's be safe
-        // Note: For ACore, we should use the specific hash. For now, using standard PDO update.
-        // In a real AzerothCore environment, password hashes are often custom. 
-        // However, given we are using a CMS, we update the account table.
-        $update = $pdo->prepare("UPDATE account SET password = ?, reset_token = NULL, token_expiry = NULL WHERE id = ?");
-        $update->execute([$hashed_pass, $account['id']]);
+        
+        // Use SOAP to set password to ensure correct hashing for AzerothCore
+        $services = \ACore\Manager\ACoreServices::I();
+        $soap = $services->getServerSoap();
+        $result = $soap->executeCommand("account set password " . $account['username'] . " " . $new_pass . " " . $new_pass);
+        
+        if (strpos(strtolower($result), 'error') !== false || strpos(strtolower($result), 'failed') !== false) {
+            throw new Exception("SOAP Error: " . $result);
+        }
+
+        // Clear the token now that password is set
+        $update = $pdo->prepare("UPDATE account SET reset_token = NULL, token_expiry = NULL WHERE id = ?");
+        $update->execute([$account['id']]);
+        
         wp_send_json_success('Password has been successfully updated. You can now log in.');
     } catch (Throwable $e) {
         error_log("ACORE_RESET_EXEC_ERROR: " . $e->getMessage());
