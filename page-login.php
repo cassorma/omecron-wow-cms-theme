@@ -22,7 +22,10 @@ get_header();
             <div class="form-group">
                 <label>Password</label>
                 <input type="password" id="login_password" required>
-            </div><div style="text-align: right; margin-bottom: 20px;"><a href="#" id="forgot-password-link" style="color: white; opacity: 0.7; font-size: 13px; text-decoration: none;" onclick="openForgotPassword();">Forgot Password?</a></div>
+            </div>
+            <div style="text-align: right; margin-bottom: 20px;">
+                <a href="#" id="forgot-password-link" style="color: white; opacity: 0.7; font-size: 13px; text-decoration: none;" onclick="openForgotPassword();">Forgot Password?</a>
+            </div>
             
             <button type="submit" class="acore-profile-btn">Log In</button>
 
@@ -35,16 +38,12 @@ get_header();
     </div>
 </div>
 
-
-
 <script>
 (function() {
     document.addEventListener('DOMContentLoaded', function() {
         const ajaxUrl = '<?php echo admin_url('admin-ajax.php'); ?>';
         const nonce = '<?php echo wp_create_nonce('acore-tool-nonce'); ?>';
         const msg = document.getElementById('login-msg');
-
-        console.log('Glacial Reach Login Debug:', { ajaxUrl, nonce });
 
         document.getElementById('acore-login-form').addEventListener('submit', async (e) => {
             e.preventDefault();
@@ -66,26 +65,16 @@ get_header();
                     })
                 });
 
-                const text = await response.text();
-                console.log('Raw Server Response:', text);
-
-                try {
-                    const data = JSON.parse(text);
-                    if (data.success) {
-                        msg.style.color = '#4CAF50';
-                        msg.innerText = 'Login successful! Redirecting...';
-                        setTimeout(() => { window.location.href = '<?php echo home_url('/my-account/'); ?>'; }, 1000);
-                    } else {
-                        msg.style.color = '#ff4d4d';
-                        msg.innerText = data.data || 'Login failed.';
-                    }
-                } catch (jsonErr) {
-                    console.error('JSON Parse Error:', jsonErr);
+                const data = await response.json();
+                if (data.success) {
+                    msg.style.color = '#4CAF50';
+                    msg.innerText = 'Login successful! Redirecting...';
+                    setTimeout(() => { window.location.href = '<?php echo home_url('/my-account/'); ?>'; }, 1000);
+                } else {
                     msg.style.color = '#ff4d4d';
-                    msg.innerText = 'Server returned an invalid response format.';
+                    msg.innerText = data.data || 'Login failed.';
                 }
             } catch (e) {
-                console.error('Fetch Error:', e);
                 msg.style.color = '#ff4d4d';
                 msg.innerText = 'Connection failed: ' + e.message;
             }
@@ -93,13 +82,15 @@ get_header();
     });
 })();
 
-<script>
 async function openForgotPassword() {
     const email = prompt('Please enter your account email address:');
     if (!email) return;
 
-    const statusMsg = document.getElementById('reset-status-msg');
-    if (statusMsg) statusMsg.textContent = 'Requesting...';
+    const statusMsg = document.getElementById('login-msg');
+    if (statusMsg) {
+        statusMsg.style.color = 'white';
+        statusMsg.textContent = 'Requesting...';
+    }
 
     const formData = new FormData();
     formData.append('action', 'acore_request_password_reset');
@@ -122,8 +113,7 @@ async function openForgotPassword() {
     }
 }
 </script>
-</script>
-<?php get_footer(); ?>
+
 <style id="force-padding-fix-v1">
     div.acore-center-wrapper { 
         padding-top: 20px !important; 
@@ -136,3 +126,4 @@ async function openForgotPassword() {
         padding-right: 20px !important; 
     }
 </style>
+<?php get_footer(); ?>
