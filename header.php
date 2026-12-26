@@ -10,8 +10,8 @@ defined('ABSPATH') || exit;
 <head>
     <meta charset="<?php echo esc_attr(get_bloginfo('charset')); ?>">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <link rel="icon" type="image/x-icon" href="https://worldofwarcraft.blizzard.com/favicon.ico">
-    <link rel="shortcut icon" type="image/x-icon" href="https://worldofwarcraft.blizzard.com/favicon.ico">
+    <link rel="icon" type="image/svg+xml" href="https://wow.omecron.dev/wp-content/themes/acore-development/assets/images/favicon.svg">
+    <link rel="shortcut icon" type="image/svg+xml" href="https://wow.omecron.dev/wp-content/themes/acore-development/assets/images/favicon.svg">
 
     <?php wp_head(); ?>
         <style>
