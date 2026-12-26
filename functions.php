@@ -461,7 +461,16 @@ $execute_reset_handler = function() {
             wp_send_json_error('The reset link is invalid or has expired.');
         }
         
-        // Use SOAP to set password to ensure correct hashing for AzerothCore
+        // 1. Update WordPress Password
+        $wp_user = get_user_by('login', $account['username']);
+        if ($wp_user) {
+            wp_set_password($new_pass, $wp_user->ID);
+        } else {
+            // If the WP user is missing for some reason, we should still update the game server
+            error_log("ACORE_RESET_WP_USER_MISSING: Could not find WP user for " . $account['username']);
+        }
+
+        // 2. Use SOAP to set password to ensure correct hashing for AzerothCore
         $services = \ACore\Manager\ACoreServices::I();
         $soap = $services->getServerSoap();
         $result = $soap->executeCommand("account set password " . $account['username'] . " " . $new_pass . " " . $new_pass);
@@ -470,7 +479,7 @@ $execute_reset_handler = function() {
             throw new Exception("SOAP Error: " . $result);
         }
 
-        // Clear the token now that password is set
+        // 3. Clear the token now that password is set
         $update = $pdo->prepare("UPDATE account SET reset_token = NULL, token_expiry = NULL WHERE id = ?");
         $update->execute([$account['id']]);
         
