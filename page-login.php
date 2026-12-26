@@ -7,11 +7,6 @@
 defined('ABSPATH') || exit;
 get_header();
 ?>
-<style>
-    .acore-center-wrapper { padding: 40px 0 5px 0 !important; }
-    .login-card { padding: 40px 40px 0px 40px !important; }
-</style>
-
 <div class="acore-center-wrapper">
     <div class="acore-profile-card login-card">
         
