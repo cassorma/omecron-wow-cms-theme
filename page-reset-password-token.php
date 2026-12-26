@@ -58,16 +58,5 @@ document.getElementById('reset-password-token-form').addEventListener('submit', 
 });
 </script>
 
-<style id="force-padding-fix-v1">
-    div.acore-center-wrapper { 
-        padding-top: 20px !important; 
-        padding-bottom: 0px !important; 
-    }
-    div.login-card, div.registration-card, div.acore-auth-card { 
-        padding-top: 20px !important; 
-        padding-bottom: 0px !important; 
-        padding-left: 20px !important; 
-        padding-right: 20px !important; 
-    }
-</style>
+
 <?php get_footer(); ?>
