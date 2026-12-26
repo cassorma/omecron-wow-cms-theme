@@ -20,7 +20,7 @@ get_header();
                 <input type="password" name="confirm_password" required>
             </div>
             <button type="submit" class="acore-profile-btn">Update Password</button>
-            <div id="reset-status-msg" class="acore-status-msg" style="margin: 15px auto 0 auto; font-weight: 600; min-height: 24px; font-size: 14px; text-align: center;"></div>
+            <div id="reset-status-msg" class="acore-status-msg" ></div>
         </form>
         
     </div>

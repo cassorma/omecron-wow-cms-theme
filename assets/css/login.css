@@ -62,7 +62,7 @@
 .login-form {
     display: flex !important;
     flex-direction: column !important;
-    gap: 15px !important;
+    gap: 10px !important;
     text-align: left !important;
 }
 
@@ -113,7 +113,7 @@
     padding: 16px 24px !important;
     width: 100% !important;
     font-size: 15px !important;
-    margin-top: 10px !important;
+    margin-top: 5px !important;
 }
 
 .acore-profile-btn:hover {
@@ -127,7 +127,7 @@
     color: rgba(255,255,255,0.6) !important;
     text-decoration: none !important;
     display: block !important;
-    margin-top: 10px !important;
+    margin-top: 5px !important;
     text-align: center !important;
     font-size: 13px !important;
     transition: opacity 0.2s ease !important;
@@ -139,9 +139,13 @@
 }
 
 .acore-status-msg {
-    margin-top: 10px !important;
+    margin-top: 5px !important;
     font-weight: 600 !important;
     min-height: 24px !important;
     font-size: 14px !important;
     text-align: center !important;
+}
+.forgot-password-container {
+    text-align: center !important;
+    margin: 5px auto 5px auto !important;
 }
