@@ -23,11 +23,13 @@ get_header();
                 <label>Password</label>
                 <input type="password" id="login_password" required>
             </div>
-            <div style="text-align: right; margin-bottom: 20px;">
-                <a href="#" id="forgot-password-link" style="color: white; opacity: 0.7; font-size: 13px; text-decoration: none;" onclick="openForgotPassword();">Forgot Password?</a>
-            </div>
+            
             
             <button type="submit" class="acore-profile-btn">Log In</button>
+
+            <div style="text-align: center; margin-bottom: 15px;">
+                <a href="#" id="forgot-password-link" style="color: white; opacity: 0.7; font-size: 13px; text-decoration: none;" onclick="openForgotPassword();">Forgot Password?</a>
+            </div>
 
             <p class="acore-page-footer-text">
                 Don't have an account? <a href="<?php echo home_url('/register'); ?>" class="mfa-back-link">Register here</a>
