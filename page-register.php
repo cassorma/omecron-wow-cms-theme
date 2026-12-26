@@ -24,18 +24,19 @@ get_header();
             </div>
             
             <div class="form-group">
-                <label>Password</label>
+                <label>Password <span style="font-size: 11px; opacity: 0.6; font-weight: normal;">(Min. 8 characters)</span></label>
                 <input type="password" id="reg_password" required placeholder="Enter a secure password">
             </div>
 
             <button type="submit" class="acore-profile-btn">Create Account</button>
+            <div id="reg-msg" class="acore-status-msg" style="margin: 15px auto 0 auto; font-weight: 600; min-height: 24px; font-size: 14px; text-align: center;"></div>
 
             <p class="acore-page-footer-text">
                 Already have an account? <a href="<?php echo esc_url( home_url('/login') ); ?>" class="mfa-back-link">Log in here</a>
             </p>
         </form>
         
-        <div id="reg-msg" class="acore-status-msg" style="margin-top: 15px; font-weight: 600; min-height: 24px; font-size: 14px; text-align: center;"></div>
+        
     </div>
 </div>
 

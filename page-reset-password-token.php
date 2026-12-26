@@ -12,7 +12,7 @@ get_header();
         <form id="reset-password-token-form" class="login-form">
             <input type="hidden" name="token" value="<?php echo esc_attr($_GET['token'] ?? ''); ?>">
             <div class="form-group">
-                <label>New Password</label>
+                <label>New Password <span style="font-size: 11px; opacity: 0.6; font-weight: normal;">(Min. 8 characters)</span></label>
                 <input type="password" name="password" required>
             </div>
             <div class="form-group">
@@ -20,8 +20,9 @@ get_header();
                 <input type="password" name="confirm_password" required>
             </div>
             <button type="submit" class="acore-profile-btn">Update Password</button>
+            <div id="reset-status-msg" class="acore-status-msg" style="margin: 15px auto 0 auto; font-weight: 600; min-height: 24px; font-size: 14px; text-align: center;"></div>
         </form>
-        <div id="reset-status-msg" class="acore-status-msg"></div>
+        
     </div>
 </div>
 

@@ -26,6 +26,7 @@ get_header();
             
             
             <button type="submit" class="acore-profile-btn">Log In</button>
+            <div id="login-msg" class="acore-status-msg" style="margin: 15px auto 0 auto; font-weight: 600; min-height: 24px; font-size: 14px; text-align: center;"></div>
 
             <div style="text-align: center; margin-bottom: 15px;">
                 <a href="#" id="forgot-password-link" style="color: white; opacity: 0.7; font-size: 13px; text-decoration: none;" onclick="openForgotPassword();">Forgot Password?</a>
@@ -36,7 +37,7 @@ get_header();
             </p>
         </form>
         
-        <div id="login-msg" class="acore-status-msg" style="margin-top: 15px; font-weight: 600; min-height: 24px; font-size: 14px; text-align: center;"></div>
+        
     </div>
 </div>
 
