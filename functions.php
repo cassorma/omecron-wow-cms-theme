@@ -205,35 +205,6 @@ $custom_register_handler = function() {
             wp_send_json_error('Account created on website, but failed to sync with game server.');
         }
     }
-};$user_id = wp_create_user($username, $password, $email);
-    if (is_wp_error($user_id)) {
-        wp_send_json_error($user->get_error_message());
-    } else {
-        try {
-            $services = \ACore\Manager\ACoreServices::I();
-            $soap = $services->getServerSoap();
-            $result = $soap->executeCommand("account create $username $password $email");
-            if (strpos(strtolower($result), 'error') !== false || strpos(strtolower($result), 'failed') !== false) {
-                throw new Exception("SOAP Error: " . $result);
-            }
-            
-            // Record first password in history
-            $pdo = new PDO("mysql:host=10.20.209.7;dbname=acore_auth", 'acore', 'acore');
-            $stmt = $pdo->prepare("SELECT id FROM account WHERE username = ?");
-            $stmt->execute([$username]);
-            $acc = $stmt->fetch();
-            if ($acc) {
-                $hash = password_hash($password, PASSWORD_DEFAULT);
-                $hist = $pdo->prepare("INSERT INTO password_history (account_id, password_hash) VALUES (?, ?)");
-                $hist->execute([$acc['id'], $hash]);
-            }
-
-            try { $services = \ACore\Manager\ACoreServices::I(); $accountId = $services->getAcoreAccountIdByName($username); acore_record_password_history($accountId, $password); } catch(Throwable $e){} wp_send_json_success('Account created successfully! Please log in.');
-        } catch (Throwable $e) {
-            error_log("ACORE_REG_SOAP_ERROR: " . $e->getMessage());
-            wp_send_json_error('Account created on website, but failed to sync with game server.');
-        }
-    }
 };
 add_action('wp_ajax_acore_custom_register', $custom_register_handler);
 add_action('wp_ajax_nopriv_acore_custom_register', $custom_register_handler);
