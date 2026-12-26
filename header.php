@@ -152,8 +152,8 @@ defined('ABSPATH') || exit;
     <script>
 (function() {
     function forceTitle() {
-        if (document.title !== 'Omecron WotLK') {
-            document.title = 'Omecron WotLK';
+        if (document.title !== 'Glacial Reach') {
+            document.title = 'Glacial Reach';
         }
     }
     forceTitle();
