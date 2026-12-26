@@ -14,7 +14,7 @@ defined('ABSPATH') || exit;
     <link rel="shortcut icon" type="image/x-icon" href="https://worldofwarcraft.blizzard.com/favicon.ico">
 
     <?php wp_head(); ?>
-    <style>
+        <style>
         /* Institutional Header Redesign */
         .acore-header {
             background: radial-gradient(circle at center, #004488 0%, #002244 100%);
@@ -117,8 +117,8 @@ defined('ABSPATH') || exit;
             border-radius: 10px;
             margin-left: 4px;
         }
-    
-                        @media (max-width: 768px) {
+        
+        @media (max-width: 768px) {
             .acore-header-inner {
                 flex-direction: row !important;
                 justify-content: space-between !important;
@@ -147,45 +147,6 @@ defined('ABSPATH') || exit;
                 display: none !important;
             }
         }
-            .acore-branding .acore-site-title {
-                font-size: 18px;
-                text-align: left;
-            }
-            .acore-account {
-                justify-content: flex-end;
-                gap: 8px;
-                width: auto;
-            }
-            .acore-account-btn {
-                padding: 5px 10px;
-                font-size: 11px;
-                flex: none;
-                text-align: center;
-            }
-            .acore-nav {
-                display: none;
-            }
-        }
-            .acore-branding .acore-site-title {
-                font-size: 20px;
-                text-align: center;
-            }
-            .acore-account {
-                justify-content: center;
-                gap: 10px;
-                width: 100%;
-            }
-            .acore-account-btn {
-                padding: 6px 12px;
-                font-size: 12px;
-                flex: 1;
-                text-align: center;
-            }
-            .acore-nav {
-                display: none; /* Hide empty nav on mobile to save space */
-            }
-        }
-
     </style>
 
     <script>
