@@ -1,7 +1,7 @@
 <?php
 /**
  * Template Name: Player Profile Dashboard
- * This is a custom redesigned profile page for the Omecron Technology WoW Realm.
+ * This is a custom redesigned profile page for the Glacial Reach WoW Realm.
  */
 
 defined('ABSPATH') || exit;

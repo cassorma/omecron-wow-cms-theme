@@ -1,6 +1,6 @@
 <?php
 /**
- * Template Name: Omecron Institutional Home
+ * Template Name: Glacial Reach Institutional Home
  */
 
 get_header();

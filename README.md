@@ -1,4 +1,4 @@
-# Omecron Technology WoW CMS Theme
+# Glacial Reach WoW CMS Theme
 
 A professional, institutional-grade WordPress theme designed for the **AzerothCore CMS**. This theme transforms the standard CMS into a high-end player portal, focusing on a professional aesthetic and deep integration with the AzerothCore 3.3.5a game server.
 
@@ -55,4 +55,4 @@ The theme replaces the default WooCommerce dashboard with a specialized Game Pro
 - **Routing**: Custom `template_include` logic to map professional URLs (e.g., `/login`, `/register`) to specific theme templates.
 
 ---
-© 2025 Omecron Technology. Professional IT Services & Gaming Infrastructure.
+© 2025 Glacial Reach. Professional IT Services & Gaming Infrastructure.

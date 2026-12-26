@@ -6,10 +6,10 @@
 defined('ABSPATH') || exit;
 
 add_filter('pre_get_document_title', function() {
-    return 'Omecron WotLK';
+    return 'Glacial Reach WotLK';
 }, 9999);
 add_filter('document_title_parts', function($title) {
-    return ['Omecron WotLK'];
+    return ['Glacial Reach WotLK'];
 }, 9999);
 
 define('ACORE_THEME_VERSION', '1.0.0');
@@ -345,7 +345,7 @@ add_action('wp_ajax_acore_mfa_gen_secret', function() {
     $user = wp_get_current_user();
     $secret = substr(str_shuffle('ABCDEFGHIJKLMNOPQRSTUVWXYZ234567'), 0, 16);
     update_user_meta($user->ID, 'acore_mfa_pending_secret', $secret);
-    $qr_url = "https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=" . urlencode("otpauth://totp/OmecronTechnology:" . $user->user_login . "?secret=" . $secret . "&issuer=OmecronTechnology");
+    $qr_url = "https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=" . urlencode("otpauth://totp/Glacial ReachTechnology:" . $user->user_login . "?secret=" . $secret . "&issuer=Glacial ReachTechnology");
     wp_send_json_success(['secret' => $secret, 'qr_url' => $qr_url]);
 });
 
