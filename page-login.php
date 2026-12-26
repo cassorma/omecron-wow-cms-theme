@@ -22,7 +22,7 @@ get_header();
             <div class="form-group">
                 <label>Password</label>
                 <input type="password" id="login_password" required>
-            </div>
+            </div><div style="text-align: right; margin-bottom: 20px;"><a href="#" id="forgot-password-link" style="color: white; opacity: 0.7; font-size: 13px; text-decoration: none;" onclick="openForgotPassword();">Forgot Password?</a></div>
             
             <button type="submit" class="acore-profile-btn">Log In</button>
 
@@ -92,6 +92,36 @@ get_header();
         });
     });
 })();
+
+<script>
+async function openForgotPassword() {
+    const email = prompt('Please enter your account email address:');
+    if (!email) return;
+
+    const statusMsg = document.getElementById('reset-status-msg');
+    if (statusMsg) statusMsg.textContent = 'Requesting...';
+
+    const formData = new FormData();
+    formData.append('action', 'acore_request_password_reset');
+    formData.append('email', email);
+    formData.append('nonce', '<?php echo wp_create_nonce('acore-tool-nonce'); ?>');
+
+    try {
+        const response = await fetch('<?php echo admin_url('admin-ajax.php'); ?>', {
+            method: 'POST',
+            body: formData
+        });
+        const result = await response.json();
+        if (result.success) {
+            alert(result.data);
+        } else {
+            alert('Error: ' + result.data);
+        }
+    } catch (err) {
+        alert('A network error occurred.');
+    }
+}
+</script>
 </script>
 <?php get_footer(); ?>
 <style id="force-padding-fix-v1">

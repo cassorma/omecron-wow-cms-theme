@@ -397,6 +397,7 @@ add_filter('template_include', function($template) {
     if (strpos($uri, '/mfa-setup/') !== false) return ACORE_THEME_DIR . '/page-mfa-setup.php';
     if (strpos($uri, '/login') !== false) return ACORE_THEME_DIR . '/page-login.php';
     if (strpos($uri, '/register') !== false) return ACORE_THEME_DIR . '/page-register.php';
+    if (strpos($uri, '/reset-password-token/') !== false) return ACORE_THEME_DIR . '/page-reset-password-token.php';
     
     return $template;
 }, 999);
