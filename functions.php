@@ -131,6 +131,15 @@ $custom_register_handler = function() {
     if (empty($username) || empty($email) || empty($password)) {
         wp_send_json_error('Username, email, and password are required.');
     }
+    
+    // Complexity Requirements
+    if (strlen($password) < 8) {
+        wp_send_json_error('Password must be at least 8 characters long.');
+    }
+    if (strpos(strtolower($password), strtolower($username)) !== false) {
+        wp_send_json_error('Password cannot contain your username.');
+    }
+
     if (username_exists($username)) {
         wp_send_json_error('Username is already taken.');
     }
@@ -139,7 +148,7 @@ $custom_register_handler = function() {
     }
     $user_id = wp_create_user($username, $password, $email);
     if (is_wp_error($user_id)) {
-        wp_send_json_error($user_id->get_error_message());
+        wp_send_json_error($user->get_error_message());
     } else {
         try {
             $services = \ACore\Manager\ACoreServices::I();
@@ -148,6 +157,18 @@ $custom_register_handler = function() {
             if (strpos(strtolower($result), 'error') !== false || strpos(strtolower($result), 'failed') !== false) {
                 throw new Exception("SOAP Error: " . $result);
             }
+            
+            // Record first password in history
+            $pdo = new PDO("mysql:host=10.20.209.7;dbname=acore_auth", 'acore', 'acore');
+            $stmt = $pdo->prepare("SELECT id FROM account WHERE username = ?");
+            $stmt->execute([$username]);
+            $acc = $stmt->fetch();
+            if ($acc) {
+                $hash = password_hash($password, PASSWORD_DEFAULT);
+                $hist = $pdo->prepare("INSERT INTO password_history (account_id, password_hash) VALUES (?, ?)");
+                $hist->execute([$acc['id'], $hash]);
+            }
+
             wp_send_json_success('Account created successfully! Please log in.');
         } catch (Throwable $e) {
             error_log("ACORE_REG_SOAP_ERROR: " . $e->getMessage());
@@ -460,17 +481,32 @@ $execute_reset_handler = function() {
         if (!$account) {
             wp_send_json_error('The reset link is invalid or has expired.');
         }
+
+        // Complexity Requirements
+        if (strlen($new_pass) < 8) {
+            wp_send_json_error('Password must be at least 8 characters long.');
+        }
+        if (strpos(strtolower($new_pass), strtolower($account['username'])) !== false) {
+            wp_send_json_error('Password cannot contain your username.');
+        }
+
+        // Check last 5 passwords
+        $stmt_hist = $pdo->prepare("SELECT password_hash FROM password_history WHERE account_id = ? ORDER BY created_at DESC LIMIT 5");
+        $stmt_hist->execute([$account['id']]);
+        $history = $stmt_hist->fetchAll();
+        foreach ($history as $row) {
+            if (password_verify($new_pass, $row['password_hash'])) {
+                wp_send_json_error('You cannot reuse any of your last 5 passwords.');
+            }
+        }
         
         // 1. Update WordPress Password
         $wp_user = get_user_by('login', $account['username']);
         if ($wp_user) {
             wp_set_password($new_pass, $wp_user->ID);
-        } else {
-            // If the WP user is missing for some reason, we should still update the game server
-            error_log("ACORE_RESET_WP_USER_MISSING: Could not find WP user for " . $account['username']);
         }
 
-        // 2. Use SOAP to set password to ensure correct hashing for AzerothCore
+        // 2. Use SOAP to set password
         $services = \ACore\Manager\ACoreServices::I();
         $soap = $services->getServerSoap();
         $result = $soap->executeCommand("account set password " . $account['username'] . " " . $new_pass . " " . $new_pass);
@@ -479,7 +515,12 @@ $execute_reset_handler = function() {
             throw new Exception("SOAP Error: " . $result);
         }
 
-        // 3. Clear the token now that password is set
+        // 3. Record new password in history
+        $new_hash = password_hash($new_pass, PASSWORD_DEFAULT);
+        $insert_hist = $pdo->prepare("INSERT INTO password_history (account_id, password_hash) VALUES (?, ?)");
+        $insert_hist->execute([$account['id'], $new_hash]);
+
+        // 4. Clear the token
         $update = $pdo->prepare("UPDATE account SET reset_token = NULL, token_expiry = NULL WHERE id = ?");
         $update->execute([$account['id']]);
         
