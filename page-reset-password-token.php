@@ -6,9 +6,7 @@ get_header();
 ?>
 <div class="acore-center-wrapper">
     <div class="login-card">
-        <div class="login-logo-area">
-            <img src="<?php echo ACORE_THEME_URI; ?>/assets/images/azerothcore-logo.png" class="login-logo" alt="Logo">
-        </div>
+        
         <h1 class="acore-page-title">Set New Password</h1>
         <p class="acore-page-subtitle">Please enter your new password below.</p>
         
@@ -59,4 +57,18 @@ document.getElementById('reset-password-token-form').addEventListener('submit', 
     }
 });
 </script>
-<?php get_footer(); ?>
+<?php 
+<style id="force-padding-fix-v1">
+    div.acore-center-wrapper { 
+        padding-top: 20px !important; 
+        padding-bottom: 0px !important; 
+    }
+    div.login-card, div.registration-card, div.acore-auth-card { 
+        padding-top: 20px !important; 
+        padding-bottom: 0px !important; 
+        padding-left: 20px !important; 
+        padding-right: 20px !important; 
+    }
+</style>
+
+get_footer(); ?>
