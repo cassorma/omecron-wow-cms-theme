@@ -447,6 +447,7 @@ add_filter('template_include', function($template) {
     if (strpos($uri, '/password-reset/') !== false) return ACORE_THEME_DIR . '/page-password-reset.php';
     if (strpos($uri, '/mfa-setup/') !== false) return ACORE_THEME_DIR . '/page-mfa-setup.php';
     if (strpos($uri, '/forgot-password') !== false) return ACORE_THEME_DIR . '/page-forgot-password.php';
+    if (strpos($uri, '/terms-of-service') !== false) return ACORE_THEME_DIR . '/page-tos.php';
     if (strpos($uri, '/login') !== false) return ACORE_THEME_DIR . '/page-login.php';
     if (strpos($uri, '/register') !== false) return ACORE_THEME_DIR . '/page-register.php';
     if (strpos($uri, '/reset-password-token/') !== false) return ACORE_THEME_DIR . '/page-reset-password-token.php';
