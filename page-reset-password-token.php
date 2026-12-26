@@ -6,7 +6,6 @@ get_header();
 ?>
 <div class="acore-center-wrapper">
     <div class="login-card">
-        
         <h1 class="acore-page-title">Set New Password</h1>
         <p class="acore-page-subtitle">Please enter your new password below.</p>
         
@@ -57,7 +56,7 @@ document.getElementById('reset-password-token-form').addEventListener('submit', 
     }
 });
 </script>
-<?php 
+
 <style id="force-padding-fix-v1">
     div.acore-center-wrapper { 
         padding-top: 20px !important; 
@@ -70,5 +69,4 @@ document.getElementById('reset-password-token-form').addEventListener('submit', 
         padding-right: 20px !important; 
     }
 </style>
-
-get_footer(); ?>
+<?php get_footer(); ?>
