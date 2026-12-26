@@ -72,7 +72,9 @@ $avatar_url = $custom_avatar ? $custom_avatar : get_avatar_url($user->ID);
                 <a href="<?php echo esc_url(home_url('/password-reset/')); ?>" class="acore-profile-btn">Reset Password</a>
                 <a href="<?php echo esc_url(home_url('/mfa-setup/')); ?>" class="acore-profile-btn">Setup MFA</a>
             </div>
-            
+            <p style="margin-top: 20px; font-size: 12px; opacity: 0.6; text-align: center; font-style: italic;">
+                For your security, we recommend changing your password every 90 days.
+            </p>
         </div>
 
         <!-- Character Management Card - Full Width -->
