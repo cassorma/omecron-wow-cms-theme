@@ -16,7 +16,7 @@ defined('ABSPATH') || exit;
             &copy; <?php echo esc_html(wp_date('Y')); ?> All Rights Reserved.
         </div>
         <div style="display: flex; justify-content: center; gap: 20px; font-size: 13px; font-weight: 600;">
-            <a href="<?= esc_url(home_url('/')) ?>" style="color: white; text-decoration: none; opacity: 0.8; transition: opacity 0.2s;" onmouseover="this.style.opacity='1'" onmouseout="this.style.opacity='0.8'">Home</a>
+            <a href="https://discord.gg/bJgZRE85Ys" target="_blank" rel="noopener noreferrer" style="color: white; text-decoration: none; opacity: 0.8; transition: opacity 0.2s;" onmouseover="this.style.opacity='1'" onmouseout="this.style.opacity='0.8'">Discord</a>
             <a href="<?= esc_url(home_url('/register')) ?>" style="color: white; text-decoration: none; opacity: 0.8; transition: opacity 0.2s;" onmouseover="this.style.opacity='1'" onmouseout="this.style.opacity='0.8'">Register</a>
             <a href="<?php echo home_url('/terms-of-service/'); ?>" style="color: white; text-decoration: none; opacity: 0.8; transition: opacity 0.2s;" onmouseover="this.style.opacity='1'" onmouseout="this.style.opacity='0.8'">Terms of Service</a>
         </div>
