@@ -7,7 +7,7 @@ A professional, institutional-grade WordPress theme designed for the **AzerothCo
 ### 🎨 Institutional Visual Identity
 - **Professional Design**: A cohesive Navy and Glassmorphism aesthetic designed for corporate-level presentation.
 - **Responsive Layout**: Fully fluid design that ensures a professional experience across desktop, tablet, and mobile.
-- **Consistent Branding**: Integrated headers and footers with institutional typography and high-contrast visibility.
+- **Consistent Branding**: Integrated headers and footers with institutional typography, high-contrast visibility, and a custom-designed Omega favicon.
 
 ### 🚀 Seamless Onboarding
 - **Custom Login Portal**: A dedicated `/login` page with AJAX authentication to bypass default WordPress redirect loops.
@@ -27,15 +27,19 @@ The theme replaces the default WooCommerce dashboard with a specialized Game Pro
 - **Security Center**: Integrated connection logs showing recent IP addresses and login timestamps.
 
 ### 🔐 Security & Management
+- **Secure Password Recovery**: A full self-service password reset flow utilizing unique, time-limited tokens delivered via SMTP (ProtonMail) and synchronized via SOAP API.
 - **MFA Integration**: Built-in support for TOTP (Google Authenticator) setup and verification.
+- **Account Integrity**: Enforced password complexity policies and restriction on repeated passwords (last 5).
 - **SOAP Synchronization**: All password and email changes are synchronized in real-time between WordPress and the AzerothCore `acore_auth` database.
 
+### 🛡️ Server-Side Integration
+- **Core Stability**: Regular clean rebuilds of the AzerothCore core to ensure the latest stability and security patches.
+- **Anti-Cheat System**: Integrated official AzerothCore anti-cheat module to ensure fair play and movement verification.
+- **Infrastructure Automation**: Custom systemd services for Wake-on-Packet and automated sleep monitoring to optimize resource usage.
 
 ## 🗺️ Roadmap
 
-### Next Feature: Self-Service Password Reset
-- Implementing a secure, automated password recovery process utilizing email tokens and SOAP synchronization to allow users to reset their passwords independently.
-
+- [ ] **Front-end Character Armory**: Create a detailed armory page showing character achievements, accessible via a link in the 'My Characters' chart.
 
 ## ⚙️ Installation & Setup
 
@@ -55,7 +59,4 @@ The theme replaces the default WooCommerce dashboard with a specialized Game Pro
 - **Routing**: Custom `template_include` logic to map professional URLs (e.g., `/login`, `/register`) to specific theme templates.
 
 ---
-© 2025 Glacial Reach. Professional IT Services & Gaming Infrastructure.
-
-## Roadmap
-- [ ] **Front-end Character Armory**: Create a detailed armory page showing character achievements, accessible via a link in the 'My Characters' chart.
+© 2026 Glacial Reach. Professional IT Services & Gaming Infrastructure.
